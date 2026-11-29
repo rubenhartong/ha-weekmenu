@@ -42,3 +42,12 @@ export const timerFromText = (s) => {
   const m = String(s?.text || "").match(/(\d+)\s*(?:-|–|tot)?\s*(\d+)?\s*(min|minuten|minuut)\b/i);
   return m ? Number(m[2] || m[1]) * 60 : null;
 };
+
+/** Next occurrence of a weekday (0 = sunday … 5 = friday), today included. */
+export function nextWeekday(wd, from = new Date()) {
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  d.setDate(d.getDate() + ((wd - d.getDay() + 7) % 7));
+  return d;
+}
+
+export const shortDate = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;

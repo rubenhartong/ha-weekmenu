@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { I, icon } from "../icons.js";
-import { DISH, addDays, cap, dayName, dayNum, eur, isoDay, plural } from "../format.js";
+import { DISH, addDays, cap, dayName, dayNum, eur, isoDay, nextWeekday, plural, shortDate, when } from "../format.js";
 import { searchField } from "./parts.js";
 
 const WHO = { kai: "K", michelle: "M", ruben: "R" };
@@ -14,12 +14,34 @@ export function weekView(p) {
   const meFirst = p.userName.includes("michelle");
   const personal = [michelleCard(p), questionsCard(p, meFirst)];
   const left = html`
+    ${deliveredCard(p)}
     ${tonightCard(p)}
     ${rateYesterday(p)}
     ${meFirst ? personal : nothing}
     ${p.days ? daysSection(p) : recipesSection(p)}`;
   const right = html`${statusCard(p)}${meFirst ? nothing : personal}`;
   return html`<div class="weekgrid"><div>${left}</div><div>${right}</div></div>`;
+}
+
+// ---------- after delivery, before the next plan ----------
+function deliveredCard(p) {
+  if (!p.delivered) return nothing;
+  const plan = p.plan;
+  const fri = nextWeekday(5);
+  const nextText = isoDay(fri) === isoDay() ? "komt vandaag" : `komt vrijdag ${shortDate(fri)}`;
+  const days = p.days || [];
+  const ahead = days.filter((d) => d.date && d.date >= isoDay());
+  const sub = !days.length
+    ? ""
+    : ahead.length
+      ? (ahead.length === days.length ? "Hieronder wat we deze week koken." : "Hieronder wat we de rest van de week koken.")
+      : "Deze week is voorbij.";
+  return html`<section class="card section stack delivered" aria-label="Bezorgd">
+    <div class="row" style="align-items:flex-start">${icon(I.truck)}
+      <div class="grow"><div class="eyebrow">Bezorgd ${when(plan.delivery_at, plan.delivery)}</div>
+        <div style="font-weight:500">Boodschappen zijn bezorgd, het nieuwe weekvoorstel ${nextText}.</div>
+        ${sub ? html`<div class="muted xs">${sub}</div>` : nothing}</div></div>
+  </section>`;
 }
 
 // ---------- tonight & yesterday ----------
@@ -68,7 +90,7 @@ function statusCard(p) {
   const sm = p.summary;
   const st = p.status();
   const fails = (plan.results || []).filter((r) => !r.ok);
-  const toRemove = plan.status === "approved" ? plan.to_remove || [] : [];
+  const toRemove = plan.status === "approved" && !p.delivered ? plan.to_remove || [] : [];
   const open = sm.days_open || [];
   const facts = [plural(sm.items_count || 0, "product", "producten")];
   if (sm.savings > 0) facts.push(html`<span class="save">${eur(sm.savings)} voordeel</span>`);
@@ -86,7 +108,7 @@ function statusCard(p) {
         <ul>${fails.map((f) => html`<li>${f.name}</li>`)}</ul></div></div>` : nothing}
     ${toRemove.length ? html`<div class="note attention">${icon(I.info, "sm")}<div>Haal zelf weg in de Picnic-app:
         <ul>${toRemove.map((r) => html`<li>${r.qty}× ${r.name}</li>`)}</ul></div></div>` : nothing}
-    ${plan.status === "approved" && p.canEdit
+    ${plan.status === "approved" && p.canEdit && !p.delivered
       ? html`<div class="actions">
           ${fails.length ? html`<button class="btn" @click=${() => p.approve()}>${icon(I.refresh)}Opnieuw proberen</button>` : nothing}
           <button class="btn plain" @click=${() => p.reopen()}>Aanpassen</button></div>`

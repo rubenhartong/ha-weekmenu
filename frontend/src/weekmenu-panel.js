@@ -17,6 +17,7 @@ const STATUS = {
   proposed: { label: "Voorstel klaar", tag: "neutral" },
   approving: { label: "Mandje vullen…", tag: "neutral" },
   approved: { label: "In je Picnic-mandje", tag: "ok" },
+  delivered: { label: "Bezorgd", tag: "ok" },
 };
 
 class WeekmenuPanel extends LitElement {
@@ -78,6 +79,14 @@ class WeekmenuPanel extends LitElement {
   }
 
   updated(changed) {
+    try {
+      this._afterUpdate(changed);
+    } catch (e) {
+      console.warn("Weekmenu: na het tekenen", e);
+    }
+  }
+
+  _afterUpdate(changed) {
     if (!changed.has("ui")) return;
     const prev = changed.get("ui") || {};
     // a day was just opened: show its chosen option
@@ -121,8 +130,9 @@ class WeekmenuPanel extends LitElement {
   firstUpdated() { this._applyTheme(); }
 
   /** Tell HA what this client sees (version, size, theme) — shown in diagnostics, for remote debugging. */
-  _report() {
+  _report(extra = null) {
     try {
+      if (!this.hass?.connection) return;
       const app = this.renderRoot.querySelector(".app");
       const cs = getComputedStyle(this);
       const probe = document.createElement("div");
@@ -150,6 +160,7 @@ class WeekmenuPanel extends LitElement {
           wm_line: cs.getPropertyValue("--wm-line").trim(),
           narrow: !!this.narrow,
           scroll_el: document.scrollingElement?.scrollHeight,
+          ...(extra || {}),
         },
       }).catch(() => {});
     } catch (_) { /* best effort */ }
@@ -205,7 +216,14 @@ class WeekmenuPanel extends LitElement {
   }
   active() { return this.items().filter((i) => !i.removed && i.qty > 0); }
   recipe(id) { return (this.plan?.recipes || []).find((r) => r.id === id); }
-  status() { return STATUS[this.plan?.status || "none"] || STATUS.proposed; }
+  status() { return this.delivered ? STATUS.delivered : STATUS[this.plan?.status || "none"] || STATUS.proposed; }
+  /** Between delivery and the next plan: groceries are in, the plan's ma–vr is what we cook. */
+  get delivered() {
+    const p = this.plan;
+    if (p?.status !== "approved") return false;
+    const at = Date.parse(p.delivery_at || "");
+    return !isNaN(at) && Date.now() >= at;
+  }
   pending(d) {
     const at = d.pending?.at ? Date.parse(d.pending.at) : 0;
     return at ? (Date.now() - at < PENDING_MS ? "busy" : "expired") : null;
@@ -436,7 +454,50 @@ class WeekmenuPanel extends LitElement {
   }
 
   // ---------- render ----------
+  // Never leave a black screen: if drawing fails, show what went wrong (and tell HA, for diagnostics).
   render() {
+    try {
+      return this._renderApp();
+    } catch (e) {
+      return this._crash(e);
+    }
+  }
+
+  update(changed) {
+    try {
+      super.update(changed);
+    } catch (e) {
+      // an error outside render() (e.g. while committing the template): draw the fallback directly
+      this._crash(e);
+      const root = this.renderRoot;
+      if (root) {
+        root.textContent = "";
+        const box = document.createElement("div");
+        box.style.cssText = "padding:32px 16px;text-align:center;font-family:system-ui,sans-serif;color:var(--primary-text-color,#888)";
+        box.innerHTML = "<p>Het weekmenu kon niet worden getoond.</p><p style=\"opacity:.7;font-size:13px\"></p><button>Opnieuw laden</button>";
+        box.querySelector("p:nth-child(2)").textContent = this._crashMsg || "";
+        box.querySelector("button").onclick = () => location.reload();
+        root.appendChild(box);
+      }
+    }
+  }
+
+  _crash(e) {
+    const msg = `${e?.name || "Error"}: ${e?.message || e}`;
+    if (msg !== this._crashMsg) {
+      this._crashMsg = msg;
+      console.error("Weekmenu: tekenen mislukt", e);
+      this._report({ render_error: msg.slice(0, 300), render_stack: String(e?.stack || "").slice(0, 600) });
+    }
+    return html`<div class="app"><header>${this.narrow ? html`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : nothing}<h1>Weekmenu</h1></header>
+      <main><div class="wrap"><div class="empty">${icon(I.alert)}
+        <p>Het weekmenu kon niet worden getoond.</p>
+        <p class="muted xs">${msg}</p>
+        <button class="btn tonal" @click=${() => { this._crashMsg = null; this.ui = { ...this.ui, tab: "week", sheet: null, cook: null, openDay: null }; }}>${icon(I.refresh)} Opnieuw</button>
+      </div></div></main></div>`;
+  }
+
+  _renderApp() {
     const tabs = [["week", "Week", I.week], ["list", "Lijst", I.cart], ["cook", "Koken", I.cook]];
     const bar = this._actionBar();
     const openDays = (this.summary.days_open || []).length;
@@ -504,7 +565,7 @@ class WeekmenuPanel extends LitElement {
   deliveryLine() {
     const p = this.plan;
     const out = [];
-    if (p.delivery_at || p.delivery) out.push(`Bezorging ${when(p.delivery_at, p.delivery)}`);
+    if (p.delivery_at || p.delivery) out.push(`${this.delivered ? "Bezorgd" : "Bezorging"} ${when(p.delivery_at, p.delivery)}`);
     if (p.status !== "approved" && (p.order_deadline_at || p.order_deadline)) out.push(`bestellen tot ${when(p.order_deadline_at, p.order_deadline)}`);
     return out.join(" · ");
   }
@@ -513,7 +574,19 @@ class WeekmenuPanel extends LitElement {
 // Each build registers under its own name (weekmenu-panel-<hash>, from ?v= in the module URL).
 // An open app (e.g. the iOS companion app) keeps its old element; a fixed name can't be redefined,
 // so with a versioned name an update shows up without reloading the app.
+//
+// Also define the name Home Assistant actually asks for. HA computes the hash once, at startup;
+// when the files are replaced without a restart (e.g. a HACS download) HA still asks for the old
+// name, and if nobody defines it the panel waits forever: a black screen without any error.
 const version = new URL(import.meta.url).searchParams.get("v");
-for (const name of [version ? `weekmenu-panel-${version}` : null, "weekmenu-panel"]) {
+const names = new Set([version ? `weekmenu-panel-${version}` : null, "weekmenu-panel"]);
+try {
+  const panels = document.querySelector("home-assistant")?.hass?.panels || {};
+  for (const p of Object.values(panels)) {
+    const n = p?.config?._panel_custom?.name;
+    if (typeof n === "string" && /^weekmenu-panel(-[a-z0-9]+)?$/.test(n)) names.add(n);
+  }
+} catch (_) { /* not inside HA (tests) */ }
+for (const name of names) {
   if (name && !customElements.get(name)) customElements.define(name, class extends WeekmenuPanel {});
 }

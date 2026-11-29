@@ -89,6 +89,12 @@ m.data["plan"]["results"][2]["ok"] = False
 m.data["plan"]["results"][2]["error"] = "Niet leverbaar"
 out["approved"] = copy.deepcopy(m.snapshot())
 
+# after delivery, before the next plan (delivery long past)
+delivered = copy.deepcopy(out["approved"])
+delivered["plan"]["delivery_at"] = "2026-11-22T12:00:00+01:00"
+delivered["plan"]["results"] = [dict(r, ok=True) for r in delivered["plan"]["results"]]
+out["delivered"] = delivered
+
 m2 = wm.WeekmenuManager(tm.FakeHass())
 out["empty"] = m2.snapshot()
 

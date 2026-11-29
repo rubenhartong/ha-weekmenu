@@ -23,8 +23,11 @@ const server = createServer(async (req, res) => {
 
 const browser = await chromium.launch();
 const errors = [];
+// the fixtures are for the week of 23–27 nov 2026: pin "today" to wednesday of that week
+const NOW = new Date("2026-11-25T17:00:00");
+const newPage = async (opts) => { const pg = await browser.newPage(opts); await pg.clock.install({ time: NOW }); await pg.clock.resume(); return pg; };
 async function shot(name, { width, height, narrow, dark, theme = "", state = "proposed", user, act, scale = 1 }) {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
+  const page = await newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(`${name}: ${m.text()}`));
   await page.route(/picnicinternational/, (r) => r.abort());
@@ -54,11 +57,30 @@ await shot("light-phone-link", { ...phone, act: async (p) => { await tab(2)(p); 
 await shot("light-phone-price", { ...phone, act: async (p) => { await tab(2)(p); await sr(".tools .btn")(p); await p.waitForTimeout(100); await sr(".prow")(p); } });
 await shot("light-phone-michelle", { ...phone, user: "Michelle" });
 await shot("light-phone-empty", { ...phone, state: "empty" });
+await shot("dark-phone-delivered", { ...phone, dark: true, state: "delivered" });
+for (const s of ["delivered"]) {
+  const page = await newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(`http://localhost:8765/frontend/test/harness.html?narrow=1&state=${s}`);
+  await page.waitForFunction(() => window.__panel?.shadowRoot?.querySelector(".wrap > *"));
+  const t = await page.evaluate(() => window.__panel.shadowRoot.querySelector(".delivered")?.textContent || "");
+  if (!/Boodschappen zijn bezorgd/.test(t)) errors.push("delivered: no 'bezorgd' card");
+  await page.close();
+}
+// render errors show a message, never an empty (black) panel
+{
+  const page = await newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => { window.__mut = (s) => { s.plan.days = "kapot"; return s; }; });
+  await page.goto("http://localhost:8765/frontend/test/harness.html?narrow=1");
+  await page.waitForFunction(() => window.__panel?.shadowRoot?.querySelector(".wrap > *"));
+  const t = await page.evaluate(() => window.__panel.shadowRoot.textContent);
+  if (!/kon niet worden getoond/.test(t)) errors.push("render error not shown");
+  await page.close();
+}
 await shot("theme-dark-phone-week", { ...phone, theme: "dark" });
 
 // the tab bar and the action bar must be inside the viewport (HA gives the panel no fixed height)
 {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await newPage({ viewport: { width: 390, height: 844 } });
   await page.goto("http://localhost:8765/frontend/test/harness.html?narrow=1&theme=dark");
   await page.waitForFunction(() => window.__panel?.shadowRoot?.querySelector(".wrap > *"));
   const r = await page.evaluate(() => {

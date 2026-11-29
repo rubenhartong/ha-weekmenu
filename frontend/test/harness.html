@@ -6,7 +6,8 @@
 <script type="module">
   const q = new URLSearchParams(location.search);
   const fixtures = await (await fetch("./fixtures.json")).json();
-  const snap = structuredClone(fixtures[q.get("state") || "proposed"]);
+  let snap = structuredClone(fixtures[q.get("state") || "proposed"]);
+  if (window.__mut) snap = window.__mut(snap); // tests: break the data on purpose
   const dark = q.get("dark") === "1";
   const themeDark = q.get("theme") === "dark"; // custom dark theme, darkMode flag off (like a user theme)
   if (dark || themeDark) document.body.style.background = "#111111";

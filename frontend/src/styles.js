@@ -119,6 +119,8 @@ main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-
 .note.danger svg { color: inherit; }
 .note ul { margin: 4px 0 0; padding-left: 18px; }
 
+.delivered svg { color: var(--wm-accent); margin-top: 2px; flex: none; }
+
 /* ---------- tonight / rate ---------- */
 .tonight { padding: 0; overflow: hidden; display: grid; grid-template-columns: 1fr; }
 .tonight .photo { aspect-ratio: 16 / 8; background: var(--wm-surface2); display: grid; place-items: center; font-size: 56px; overflow: hidden; }
