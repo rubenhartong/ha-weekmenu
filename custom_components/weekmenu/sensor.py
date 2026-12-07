@@ -86,6 +86,7 @@ class StatusSensor(WeekmenuSensor):
             "failed": [r.get("name") for r in plan.get("results") or [] if not r.get("ok")],
             "approved_at": plan.get("approved_at"),
             "progress": plan.get("progress"),
+            "picnic_via": self.mgr.picnic_backend(),  # mcp / core / None
         }
 
 

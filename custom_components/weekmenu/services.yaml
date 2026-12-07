@@ -117,3 +117,7 @@ add_options:
       description: Ter controle, bijv. 2026-W48.
       selector:
         text:
+
+sync_picnic:
+  name: Bijwerken met Picnic
+  description: Markeert wat al in je Picnic-mandje staat of sinds dit voorstel besteld is (bijv. via Claude) als verstuurd. Werkt via de Picnic MCP add-on.

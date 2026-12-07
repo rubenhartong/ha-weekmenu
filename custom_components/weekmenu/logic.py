@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import math
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 NONE = "none"
@@ -346,6 +347,21 @@ def cart_delta(plan: dict[str, Any]) -> dict[str, Any]:
         if d > 0:
             remove.append({"pkey": pk, "name": s.get("name"), "qty": d})
     return {"add": add, "remove": remove}
+
+
+def sync_window_open(plan: dict[str, Any], now: datetime) -> bool:
+    """Whether the timer should still compare this plan with Picnic: until half a day after delivery."""
+    if plan.get("status") not in ("proposed", "approved"):
+        return False
+    try:
+        delivery = datetime.fromisoformat(plan["delivery_at"]) if plan.get("delivery_at") else None
+    except ValueError:
+        delivery = None
+    if delivery is None:
+        return True
+    if delivery.tzinfo is None:
+        delivery = delivery.replace(tzinfo=timezone.utc)
+    return now <= delivery + timedelta(hours=12)
 
 
 def view(plan: dict[str, Any] | None) -> dict[str, Any] | None:

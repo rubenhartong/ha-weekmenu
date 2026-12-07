@@ -14,6 +14,10 @@ PICNIC_DOMAIN = "picnic"
 
 CONF_FIRE_URL = "claude_fire_url"
 CONF_TOKEN = "claude_token"
+CONF_MCP_URL = "picnic_mcp_url"
+CONF_MCP_TOKEN = "picnic_mcp_token"
+# how often to look whether the week was ordered another way (Claude, the Picnic app)
+SYNC_MINUTES = 30
 PENDING_MINUTES = 20
 
 # plan status

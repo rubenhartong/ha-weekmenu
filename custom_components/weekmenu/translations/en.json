@@ -13,17 +13,20 @@
   "options": {
     "step": {
       "init": {
-        "title": "Claude-koppeling (Andere gerechten)",
-        "description": "Voor de tegel 'Andere gerechten'. Open claude.ai/code/routines → taak 'Weekmenu nieuwe recepten' → Bewerken → Trigger + → API. Kopieer de Fire URL en klik Generate token. Token leeg laten = huidig token houden; Fire URL leeg = koppeling uit.",
+        "title": "Connections",
+        "description": "Claude ('Other dishes' tile): claude.ai/code/routines → task → Edit → Trigger + → API; copy the Fire URL and generate a token.\n\nPicnic MCP add-on: used when the Picnic integration fails, and keeps track of what you order through Claude or the Picnic app. URL: http://<add-on hostname>:8099/mcp, token from the add-on log.\n\nEmpty token = keep the current one; empty URL = off.",
         "data": {
           "claude_fire_url": "Fire URL",
-          "claude_token": "Token"
+          "claude_token": "Token",
+          "picnic_mcp_url": "Picnic MCP URL",
+          "picnic_mcp_token": "Picnic MCP token"
         }
       }
     },
     "error": {
       "invalid_url": "Dit is geen Fire URL van een Claude-taak (https://api.anthropic.com/v1/claude_code/routines/…/fire).",
-      "token_required": "Vul het token in."
+      "token_required": "Vul het token in.",
+      "invalid_mcp_url": "Start the URL with http:// or https://."
     }
   },
   "entity": {

@@ -20,8 +20,11 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import logic, prices, schema
+from .picnic_mcp import PicnicMcp, PicnicMcpError, match_ordered, ordered_articles
 from .const import (
     CONF_FIRE_URL,
+    CONF_MCP_TOKEN,
+    CONF_MCP_URL,
     CONF_TOKEN,
     DOMAIN,
     PENDING_MINUTES,
@@ -152,6 +155,9 @@ class WeekmenuManager:
         self._approve_lock = asyncio.Lock()
         self._timer_unsubs: dict[str, Callable[[], None]] = {}
         self.clients: dict[str, dict[str, Any]] = {}  # what each open panel reports (debugging)
+        self._mcp_client: PicnicMcp | None = None
+        self._mcp_key: tuple[str, str] | None = None
+        self._sync_lock = asyncio.Lock()
 
     async def async_load(self) -> None:
         stored = await self.store.async_load()
@@ -476,7 +482,32 @@ class WeekmenuManager:
         entry = self._picnic_entry()
         return getattr(getattr(entry, "runtime_data", None), "picnic_api_client", None) if entry else None
 
+    def _mcp(self) -> PicnicMcp | None:
+        """Client for the Picnic MCP add-on, when it is set up in the options (preferred over core)."""
+        opts = self.entry.options if self.entry else {}
+        url, token = (opts.get(CONF_MCP_URL) or "").strip(), (opts.get(CONF_MCP_TOKEN) or "").strip()
+        if not url or not token:
+            return None
+        if self._mcp_key != (url, token):
+            self._mcp_client = PicnicMcp(async_get_clientsession(self.hass), url, token)
+            self._mcp_key = (url, token)
+        return self._mcp_client
+
+    def picnic_backend(self) -> str | None:
+        """'mcp', 'core' or None: which way to Picnic is available now."""
+        if self._mcp() is not None:
+            return "mcp"
+        return "core" if self._picnic_entry() is not None else None
+
     async def _picnic_search(self, query: str, limit: int = 12) -> list[dict[str, Any]]:
+        mcp = self._mcp()
+        if mcp is not None:
+            try:
+                return await mcp.search(query, limit)
+            except PicnicMcpError as err:
+                _LOGGER.debug("Picnic zoeken via MCP mislukt: %s", err)
+                if self._picnic_api() is None:
+                    return []
         api = self._picnic_api()
         if api is None:
             return []
@@ -631,7 +662,7 @@ class WeekmenuManager:
         plan = self._editable()
         if plan.get("status") == STATUS_APPROVED:
             raise HomeAssistantError("Deze lijst staat al in je mandje. Tik eerst op Aanpassen.")
-        if self._picnic_api() is None:
+        if self._mcp() is None and self._picnic_api() is None:
             raise HomeAssistantError("De Picnic-koppeling in Home Assistant is niet beschikbaar.")
         rows = [
             r
@@ -925,9 +956,12 @@ class WeekmenuManager:
             open_days = logic.summary(plan)["days_open"] if plan.get("days") else []
             if open_days and not allow_open_days:
                 return {"blocked": True, "reason": "days_open", "days_open": open_days, "added": 0, "failed": 0, "total": 0}
+            mcp = self._mcp()
             entry = self._picnic_entry()
-            if entry is None:
-                raise HomeAssistantError("De Picnic-koppeling is niet actief.")
+            if mcp is None and entry is None:
+                raise HomeAssistantError(
+                    "Geen verbinding met Picnic: de Picnic-integratie werkt niet en de Picnic MCP add-on is niet ingesteld."
+                )
             delta = logic.cart_delta(plan)
             todo = delta["add"]
             sent: dict[str, dict[str, Any]] = plan.setdefault("sent", {})
@@ -938,13 +972,9 @@ class WeekmenuManager:
             results: list[dict[str, Any]] = []
             try:
                 for row in todo:
-                    data: dict[str, Any] = {"config_entry_id": entry.entry_id, "amount": min(row["qty"], 50)}
-                    if row.get("picnic_id"):
-                        data["product_id"] = row["picnic_id"]
-                    else:
-                        data["product_name"] = row["name"]
+                    data: dict[str, Any] = {"amount": min(row["qty"], 50)}
                     try:
-                        await self.hass.services.async_call(PICNIC_DOMAIN, "add_product", data, blocking=True)
+                        await self._add_to_cart(mcp, entry, row, data["amount"])
                     except Exception as err:  # noqa: BLE001
                         _LOGGER.warning("Picnic add_product mislukt voor %s: %s", row["name"], err)
                         results.append({"key": row["key"], "name": row["name"], "ok": False, "error": str(err)})
@@ -983,6 +1013,89 @@ class WeekmenuManager:
                 first = failures[0].get("error") if failures else ""
                 raise HomeAssistantError(f"Er is niets in je Picnic-mandje gezet. {first}".strip())
             return summary
+
+    async def _add_to_cart(self, mcp: PicnicMcp | None, entry: ConfigEntry | None, row: dict[str, Any], amount: int) -> None:
+        if mcp is not None:
+            pid = row.get("picnic_id")
+            if not pid:  # not linked: take the first search hit, like the core integration does
+                hits = await mcp.search(row["name"], 1)
+                if not hits or not hits[0].get("picnic_id"):
+                    raise HomeAssistantError(f"Niet gevonden bij Picnic: {row['name']}")
+                pid = hits[0]["picnic_id"]
+            await mcp.add(pid, amount)
+            return
+        data: dict[str, Any] = {"config_entry_id": entry.entry_id, "amount": amount}
+        if row.get("picnic_id"):
+            data["product_id"] = row["picnic_id"]
+        else:
+            data["product_name"] = row["name"]
+        await self.hass.services.async_call(PICNIC_DOMAIN, "add_product", data, blocking=True)
+
+    # ---- ordered another way (Claude, the Picnic app) -----------------------------
+    async def sync_picnic(self, force: bool = True) -> dict[str, Any]:
+        """Mark what is already in the Picnic cart or was ordered since this plan as sent.
+
+        Products bought through Claude or the Picnic app then no longer show as 'still to send'
+        or 'failed'. When nothing is left to send, the plan counts as approved. Needs the MCP add-on.
+        force=False (the timer) only looks while the plan is current.
+        """
+        plan = self.data.get("plan")
+        mcp = self._mcp()
+        if not plan or mcp is None:
+            if force:
+                raise HomeAssistantError(
+                    "Er is geen weekvoorstel." if not plan else "Stel eerst de Picnic MCP add-on in bij Weekmenu → Configureren."
+                )
+            return {"skipped": True}
+        if plan.get("status") == STATUS_APPROVING or self._approve_lock.locked():
+            return {"skipped": True}
+        if not force and not logic.sync_window_open(plan, dt_util.utcnow()):
+            return {"skipped": True}
+        async with self._sync_lock:
+            since = dt_util.parse_datetime(plan.get("generated_at") or "")
+            docs = [await mcp.cart()]
+            for d in await mcp.deliveries(5):
+                created = dt_util.parse_datetime(d.get("creation_time") or "")
+                if d.get("status") == "CANCELLED" or (since and created and created < since):
+                    continue
+                docs.append(await mcp.delivery(str(d.get("delivery_id") or d.get("id"))))
+            ordered: dict[str, dict[str, Any]] = {}
+            for doc in docs:
+                for a in ordered_articles(doc):
+                    row = ordered.setdefault(a["picnic_id"], {**a, "qty": 0})
+                    row["qty"] += a["qty"]
+            return self._apply_sync(plan, list(ordered.values()))
+
+    @callback
+    def _apply_sync(self, plan: dict[str, Any], ordered: list[dict[str, Any]]) -> dict[str, Any]:
+        want = logic.wanted(plan)
+        sent: dict[str, dict[str, Any]] = plan.setdefault("sent", {})
+        newly = 0
+        for pk, n in match_ordered(want, ordered).items():
+            prev = int((sent.get(pk) or {}).get("qty", 0))
+            if n > prev:
+                sent[pk] = {"qty": n, "name": want[pk]["name"]}
+                newly += 1
+        open_keys = {r["key"] for r in logic.cart_delta(plan)["add"]}
+        before = list(plan.get("results") or [])
+        plan["results"] = [r for r in before if r.get("ok") or r.get("key") in open_keys]
+        complete = not open_keys
+        became_approved = complete and plan.get("status") == STATUS_PROPOSED and bool(sent)
+        if became_approved:
+            plan["status"] = STATUS_APPROVED
+            plan["approved_at"] = dt_util.utcnow().isoformat()
+            plan["to_remove"] = []
+        summary = {
+            "week": plan.get("week"),
+            "matched": newly,
+            "remaining": len(open_keys),
+            "complete": complete,
+            "approved": became_approved,
+        }
+        if newly or became_approved or len(before) != len(plan["results"]):
+            self.changed()
+            self.hass.bus.async_fire(f"{DOMAIN}_synced", summary)
+        return summary
 
     @callback
     def reopen(self) -> None:

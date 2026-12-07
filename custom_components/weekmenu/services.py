@@ -26,6 +26,9 @@ def async_register(hass: HomeAssistant) -> None:
     async def approve(call: ServiceCall) -> ServiceResponse:
         return await get_manager(hass).approve(allow_open_days=call.data["allow_open_days"])
 
+    async def sync_picnic(call: ServiceCall) -> ServiceResponse:
+        return await get_manager(hass).sync_picnic(force=True)
+
     async def add_text(call: ServiceCall) -> None:
         get_manager(hass).add_items(parse_text_items(call.data["text"]))
 
@@ -86,6 +89,7 @@ def async_register(hass: HomeAssistant) -> None:
         schema=vol.Schema({vol.Required("day"): cv.string, vol.Optional("choice"): vol.Any(cv.string, None)}),
         supports_response=SupportsResponse.OPTIONAL,
     )
+    reg(DOMAIN, "sync_picnic", sync_picnic, supports_response=SupportsResponse.OPTIONAL)
     reg(DOMAIN, "add_text", add_text, schema=vol.Schema({vol.Required("text"): cv.string}))
     reg(DOMAIN, "michelle_choose", michelle_choose, schema=vol.Schema({vol.Optional("option_id"): vol.Any(cv.string, None)}))
     reg(

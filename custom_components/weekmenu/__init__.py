@@ -12,7 +12,8 @@ services (Claude and automations), sensor (status for automations and dashboards
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime
+import logging
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from homeassistant.components import panel_custom
@@ -22,9 +23,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.event import async_track_time_interval
 
 from . import services, websocket
-from .const import DOMAIN, PANEL_URL, STATIC_URL
+from .const import DOMAIN, PANEL_URL, STATIC_URL, SYNC_MINUTES
 from .manager import WeekmenuManager
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -32,6 +34,8 @@ PLATFORMS = [Platform.SENSOR]
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 PANEL_FILE = "weekmenu-panel.js"
+
+_LOGGER = logging.getLogger(__name__)
 
 type WeekmenuConfigEntry = ConfigEntry[WeekmenuManager]
 
@@ -74,6 +78,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekmenuConfigEntry) -> 
         config={},
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    async def _sync(_now=None) -> None:
+        # ordered through Claude or the Picnic app? then the list follows (needs the MCP add-on)
+        try:
+            await mgr.sync_picnic(force=False)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Picnic bijwerken mislukt: %s", err)
+
+    entry.async_on_unload(async_track_time_interval(hass, _sync, timedelta(minutes=SYNC_MINUTES)))
+    entry.async_create_background_task(hass, _sync(), "weekmenu_picnic_sync")
     return True
 
 

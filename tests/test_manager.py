@@ -39,7 +39,8 @@ def _stub_ha():
     mod("homeassistant.helpers.config_validation", config_entry_only_config_schema=lambda d: None, string=str)
     mod("homeassistant.helpers.storage", Store=Store)
     mod("homeassistant.helpers.aiohttp_client", async_get_clientsession=lambda hass: hass.http_session)
-    mod("homeassistant.helpers.event", async_track_point_in_utc_time=lambda hass, cb, at: (lambda: None))
+    mod("homeassistant.helpers.event", async_track_point_in_utc_time=lambda hass, cb, at: (lambda: None),
+        async_track_time_interval=lambda hass, cb, delta: (lambda: None))
     from datetime import datetime, timezone
     mod("homeassistant.util")
     mod("homeassistant.util.dt", utcnow=lambda: datetime.now(timezone.utc), now=lambda: datetime.now(),
@@ -281,3 +282,91 @@ def test_andere_gerechten_token_fout():
     with pytest.raises(HAErr, match="token"):
         asyncio.run(m.request_recipes("ma"))
     assert not next(d for d in m.data["plan"]["days"] if d["day"] == "ma").get("pending")
+
+
+class FakeMcp:
+    """Stands in for the Picnic MCP add-on."""
+
+    def __init__(self, cart=None, deliveries=None):
+        self.added, self._cart, self._deliveries = [], cart or {"items": []}, deliveries or []
+
+    async def search(self, q, limit=12):
+        return [{"name": f"{q} (picnic)", "picnic_id": "s777", "unit_price": 1.0}]
+
+    async def add(self, pid, count):
+        self.added.append((pid, count))
+
+    async def cart(self):
+        return self._cart
+
+    async def deliveries(self, limit=5):
+        return [{"delivery_id": d["delivery_id"], "creation_time": d["creation_time"], "status": "COMPLETED"} for d in self._deliveries]
+
+    async def delivery(self, did):
+        return next(d for d in self._deliveries if d["delivery_id"] == did)
+
+
+def _line(pid, name, qty):
+    return {"items": [{"id": pid, "name": name, "decorators": [{"type": "QUANTITY", "quantity": qty}]}]}
+
+
+def test_akkoord_via_mcp_als_picnic_integratie_stuk_is():
+    hass = FakeHass()
+    hass.config_entries = types.SimpleNamespace(async_entries=lambda d: [])  # Picnic-integratie niet geladen
+    m = weekmenu.WeekmenuManager(hass)
+    mcp = FakeMcp()
+    m._mcp = lambda: mcp
+    m.import_plan({**PLAN, "items": PLAN["items"] + [{"name": "Hagelslag", "qty": 1, "source": "extra"}]}, None)
+    for d, c in (("ma", "r1"), ("di", "r4"), ("wo", "none")):
+        m.choose_day(d, c)
+    res = asyncio.run(m.approve())
+    assert dict(mcp.added) == {"s1": 2, "s10": 3, "s11": 1, "s777": 1}  # niet gekoppeld: eerste zoekresultaat
+    assert res["failed"] == 0 and m.data["plan"]["status"] == "approved"
+    assert hass.calls == []
+
+
+def test_zonder_picnic_helemaal_niets():
+    hass = FakeHass()
+    hass.config_entries = types.SimpleNamespace(async_entries=lambda d: [])
+    m = weekmenu.WeekmenuManager(hass)
+    m.import_plan(PLAN, None)
+    with pytest.raises(HAErr):
+        asyncio.run(m.approve(allow_open_days=True))
+
+
+def test_besteld_via_claude_wordt_bijgewerkt():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    m.import_plan(PLAN, None)
+    for d, c in (("ma", "r1"), ("di", "r4"), ("wo", "none")):
+        m.choose_day(d, c)
+    p = m.data["plan"]
+    p["results"] = [{"key": "p-s1", "name": "Melk", "ok": False, "error": "403"}]  # akkoord mislukte eerder
+    old = {"delivery_id": "old", "creation_time": "2020-01-01T10:00:00+00:00",
+           "orders": [{"status": "COMPLETED", "items": [_line("s11", "Zalm", 9)]}]}
+    new = {"delivery_id": "new", "creation_time": "2099-01-01T10:00:00+00:00",
+           "orders": [{"status": "COMPLETED", "items": [_line("s1", "Melk", 2), _line("s10", "Ui", 3)]}]}
+    mcp = FakeMcp(cart={"items": [{"articles": [{"product_id": "s11", "name": "Zalm", "quantity": 1}]}]}, deliveries=[old, new])
+    m._mcp = lambda: mcp
+    res = asyncio.run(m.sync_picnic())
+    assert res == {"week": "2026-W49", "matched": 3, "remaining": 0, "complete": True, "approved": True}
+    assert p["status"] == "approved" and p["results"] == []
+    assert hass.events[-1][0] == "weekmenu_synced"
+    # nog een keer: niets nieuws, geen event
+    n = len(hass.events)
+    assert asyncio.run(m.sync_picnic())["matched"] == 0 and len(hass.events) == n
+
+
+def test_deels_besteld_blijft_voorstel():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    m.import_plan(PLAN, None)
+    for d, c in (("ma", "r1"), ("di", "r4"), ("wo", "none")):
+        m.choose_day(d, c)
+    mcp = FakeMcp(cart={"items": [{"articles": [{"product_id": "s1", "name": "Melk", "quantity": 2}]}]})
+    m._mcp = lambda: mcp
+    res = asyncio.run(m.sync_picnic())
+    assert res["matched"] == 1 and res["remaining"] == 2 and not res["approved"]
+    assert m.data["plan"]["status"] == "proposed"
+    asyncio.run(m.approve())
+    assert dict(mcp.added) == {"s10": 3, "s11": 1}  # melk staat er al in

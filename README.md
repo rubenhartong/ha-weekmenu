@@ -25,6 +25,7 @@ Boodschappen (Picnic), recepten en kookmodus in één paneel in de HA-zijbalk.
 | (paneel) zoeken | Voorstellen bij typen: bekende producten + Picnic-zoekresultaten (websocket `weekmenu/search`, `weekmenu/add_item`, `weekmenu/answer_item`) |
 | `weekmenu.choose_day` | Keuze per dag: `{day: "ma", choice: "r2" \| "none" \| null}` |
 | `weekmenu.set_preferences` | Voorkeuren bijwerken |
+| `weekmenu.sync_picnic` | Bijwerken met wat al in het Picnic-mandje staat of sinds het voorstel besteld is (via de MCP add-on) |
 
 Bij akkoord vuurt het event `weekmenu_approved` (`added`, `failed`, `total`, `failures`, `to_remove`, `days_open`).
 
@@ -44,6 +45,18 @@ De integratie onthoudt per product wat al naar Picnic is gestuurd (`plan.sent`).
 akkoord gaat alleen het verschil erheen. Wat niet meer nodig is maar al in het mandje staat, staat in `to_remove`
 (Home Assistant kan niets uit het Picnic-mandje halen; dat doe je in de app). Lukt er niets, dan blijft de status
 `proposed`. Twee keer tegelijk akkoord geven kan niet.
+
+## Picnic MCP add-on
+
+Weekmenu kan via de [Picnic MCP add-on](https://github.com/rubenhartong/Picnic-mcp) met Picnic praten in plaats van
+via de Picnic-integratie van Home Assistant (die geregeld stuk gaat). Instellen: Weekmenu → Configureren →
+*Picnic MCP URL* `http://<hostname van de add-on>:8099/mcp` en het token uit het log van de add-on. Is de add-on
+ingesteld, dan gaan zoeken, prijscheck en akkoord via de add-on.
+
+Elke 30 minuten (en bij het starten) kijkt Weekmenu wat er in het Picnic-mandje staat en wat er sinds het voorstel
+besteld is, tot een halve dag na de bezorging. Wat je via Claude of de Picnic-app bestelt, telt dan als verstuurd; is alles
+besteld, dan wordt de status `approved`. Event: `weekmenu_synced` (`week`, `matched`, `remaining`, `complete`, `approved`).
+Producten worden eerst op Picnic-id gekoppeld en anders op naam.
 
 ## Planformaat (`import_plan`)
 
