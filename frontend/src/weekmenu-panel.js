@@ -47,6 +47,7 @@ class WeekmenuPanel extends LitElement {
     this._seq = 0;
     this._rang = new Set();
     this._onVisible = () => this._visibility();
+    this._onResize = () => this._fitHeight();
     this._onKey = (e) => e.key === "Escape" && this._escape();
   }
 
@@ -55,6 +56,8 @@ class WeekmenuPanel extends LitElement {
     super.connectedCallback();
     document.addEventListener("visibilitychange", this._onVisible);
     window.addEventListener("keydown", this._onKey);
+    window.addEventListener("resize", this._onResize);
+    window.visualViewport?.addEventListener("resize", this._onResize);
     if (this.hass) this._subscribe();
   }
 
@@ -62,6 +65,8 @@ class WeekmenuPanel extends LitElement {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this._onVisible);
     window.removeEventListener("keydown", this._onKey);
+    window.removeEventListener("resize", this._onResize);
+    window.visualViewport?.removeEventListener("resize", this._onResize);
     this._unsubscribe();
     clearInterval(this._tick);
     this._tick = null;
@@ -127,7 +132,24 @@ class WeekmenuPanel extends LitElement {
     if (dark !== this.hasAttribute("dark")) this.toggleAttribute("dark", dark);
   }
 
-  firstUpdated() { this._applyTheme(); }
+  firstUpdated() {
+    this._applyTheme();
+    this._fitHeight();
+    setTimeout(() => this._fitHeight(), 500); // the HA app sets its safe-area padding a bit later
+  }
+
+  /** HA (iPhone app) puts the panel below the status bar; a 100dvh app then runs past the screen
+   * and the whole page scrolls, taking the tab bar with it. Size the app to what is left. */
+  _fitHeight() {
+    try {
+      const top = Math.max(0, Math.round(this.getBoundingClientRect().top + window.scrollY));
+      if (top !== this._top) {
+        this._top = top;
+        this.style.setProperty("--wm-top", `${top}px`);
+      }
+      if (window.scrollY) window.scrollTo(0, 0);
+    } catch { /* not critical */ }
+  }
 
   /** Tell HA what this client sees (version, size, theme) — shown in diagnostics, for remote debugging. */
   _report(extra = null) {
@@ -192,6 +214,7 @@ class WeekmenuPanel extends LitElement {
 
   _visibility() {
     if (document.visibilityState !== "visible") return;
+    this._fitHeight();
     // resubscribe (e.g. after the integration was reloaded) and keep the screen on while cooking
     this._unsubscribe();
     this._subscribe();

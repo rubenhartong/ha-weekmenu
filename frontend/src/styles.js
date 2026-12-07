@@ -26,7 +26,7 @@ svg.i.lg { width: 24px; height: 24px; }
 
 /* ---------- shell ---------- */
 /* HA gives a custom panel no fixed height: take the viewport, so the tab bar and action bar stay in view */
-.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.app { display: flex; flex-direction: column; height: calc(100vh - var(--wm-top, 0px)); height: calc(100dvh - var(--wm-top, 0px)); overflow: hidden; }
 header {
   display: flex; align-items: center; gap: var(--wm-s2); height: 56px; flex: none;
   padding: 0 var(--wm-s3); /* HA already keeps the status bar (safe area) free */

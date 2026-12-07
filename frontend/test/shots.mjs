@@ -94,6 +94,24 @@ await shot("theme-dark-phone-week", { ...phone, theme: "dark" });
   await page.close();
 }
 
+// iPhone app: panel starts below the status bar; the tab bar must still sit at the bottom and stay there
+{
+  const page = await newPage({ viewport: { width: 402, height: 874 } });
+  await page.goto("http://localhost:8765/frontend/test/harness.html?narrow=1&top=62&state=approved");
+  await page.waitForFunction(() => window.__panel?.shadowRoot?.querySelector(".wrap > *"));
+  await page.waitForTimeout(700);
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => {
+    const t = window.__panel.shadowRoot.querySelector(".tabbar").getBoundingClientRect();
+    return { top: t.top, bottom: t.bottom, docH: document.documentElement.scrollHeight, scrollY: window.scrollY };
+  });
+  if (Math.abs(r.bottom - 874) > 1 || r.scrollY) errors.push(`tab bar not stuck to the bottom with a status-bar offset: ${JSON.stringify(r)}`);
+  await page.screenshot({ path: join(out, "iphone-offset-tabbar.png") });
+  await page.close();
+}
+
 await browser.close();
 server.close();
 if (errors.length) { console.error("ERRORS:\n" + errors.join("\n")); process.exit(1); }
