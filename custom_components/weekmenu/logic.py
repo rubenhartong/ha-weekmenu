@@ -373,4 +373,16 @@ def view(plan: dict[str, Any] | None) -> dict[str, Any] | None:
     sm["to_send"] = sum(1 for _ in delta["add"])
     sm["to_remove"] = delta["remove"]
     sm["unlinked"] = sum(1 for i in effective_items(plan) if not i.get("removed") and i.get("qty", 0) > 0 and not i.get("picnic_id"))
-    return {"items": effective_items(plan), "summary": sm}
+    return {"items": mark_ordered(plan, effective_items(plan)), "summary": sm}
+
+
+def mark_ordered(plan: dict[str, Any], items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Flag rows whose product is fully in the Picnic cart / ordered (plan.sent covers it)."""
+    want = wanted(plan)
+    sent = plan.get("sent") or {}
+    out = []
+    for it in items:
+        pk = product_key(it)
+        done = pk in want and int((sent.get(pk) or {}).get("qty", 0)) >= want[pk]["qty"]
+        out.append({**it, "ordered": done} if done else it)
+    return out

@@ -370,3 +370,15 @@ def test_deels_besteld_blijft_voorstel():
     assert m.data["plan"]["status"] == "proposed"
     asyncio.run(m.approve())
     assert dict(mcp.added) == {"s10": 3, "s11": 1}  # melk staat er al in
+
+
+def test_besteld_gemarkeerd_in_view():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    m.import_plan(PLAN, None)
+    for d, c in (("ma", "r1"), ("di", "r4"), ("wo", "none")):
+        m.choose_day(d, c)
+    m.data["plan"]["sent"] = {"p:s1": {"qty": 2, "name": "Melk"}, "p:s10": {"qty": 1, "name": "Ui"}}
+    rows = {i["key"]: i for i in m.snapshot()["view"]["items"]}
+    assert rows["p-s1"].get("ordered") is True
+    assert not rows["p-s10"].get("ordered")  # 1 van 3 besteld: nog open

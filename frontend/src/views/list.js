@@ -22,7 +22,9 @@ export function listView(p) {
   const plan = p.plan;
   if (!plan) return html`${seg}<div class="empty">${icon(I.cart)}<p>Nog geen lijst deze week.</p></div>`;
   const locked = p.locked;
-  const active = p.active();
+  const all = p.active();
+  const ordered = all.filter((i) => i.ordered);
+  const active = all.filter((i) => !i.ordered);
   const known = new Set(GROUPS.map(([s]) => s));
   const groups = [...GROUPS, ["_other", "Overig"]].map(([src, label]) => {
     const items = active.filter((i) => (src === "_other" ? !known.has(i.source || "extra") : (i.source || "extra") === src));
@@ -40,7 +42,10 @@ export function listView(p) {
           <button class="btn plain sm" ?disabled=${p.ui.priceLoading} @click=${() => p.priceCheck()}>
             ${p.ui.priceLoading ? html`${icon(I.loading, "spin")}Picnic doorzoeken…` : html`${icon(I.euro)}Goedkoper alternatief zoeken`}</button></div>`}
     ${p.summary.unlinked && !locked ? html`<div class="note attention" style="margin-top:8px">${icon(I.link, "sm")}<span>${plural(p.summary.unlinked, "product is", "producten zijn")} niet gekoppeld aan Picnic. Tik op <b>Koppel</b>, anders kiest Picnic zelf een product op naam.</span></div>` : nothing}
+    ${!active.length && ordered.length ? html`<div class="empty">${icon(I.check)}<p>Alles van deze lijst is besteld.</p></div>` : nothing}
     ${groups}
+    ${ordered.length ? html`<details class="removed ordered"><summary>${icon(I.check, "sm")}Al besteld (${ordered.length})</summary>
+      <div class="group">${ordered.map((i) => html`<div class="r"><span>${i.name}</span><span class="num">${i.qty}×</span></div>`)}</div></details>` : nothing}
     ${removed.length && !locked ? html`<details class="removed"><summary>${icon(I.trash, "sm")}Weggehaald (${removed.length})</summary>
       <div class="group">${removed.map((i) => html`<div class="r"><span>${i.name}</span><button class="link" @click=${() => p.restore(i)}>Terugzetten</button></div>`)}</div></details>` : nothing}`;
 }
