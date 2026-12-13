@@ -114,7 +114,25 @@ def ws_link_item(hass, connection, msg):
 @websocket_api.websocket_command({vol.Required("type"): "weekmenu/add_text", vol.Required("text"): str})
 @callback
 def ws_add_text(hass, connection, msg):
-    _run(hass, connection, msg, lambda m: m.add_items(parse_text_items(msg["text"])))
+    _run(hass, connection, msg, lambda m: {"target": m.add_items(parse_text_items(msg["text"]))})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "weekmenu/carry_remove", vol.Required("key"): str})
+@callback
+def ws_carry_remove(hass, connection, msg):
+    _run(hass, connection, msg, lambda m: m.carry_remove(msg["key"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "weekmenu/recipes"})
+@callback
+def ws_recipes(hass, connection, msg):
+    _run(hass, connection, msg, lambda m: {"recipes": m.recipe_list()}, write=False)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "weekmenu/recipe", vol.Required("key"): str})
+@callback
+def ws_recipe(hass, connection, msg):
+    _run(hass, connection, msg, lambda m: m.recipe_get(msg["key"]), write=False)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "weekmenu/standard_add", vol.Required("text"): str})
@@ -293,6 +311,9 @@ WS_COMMANDS = (
     ws_answer_item,
     ws_approve,
     ws_reopen,
+    ws_carry_remove,
+    ws_recipes,
+    ws_recipe,
     ws_timer_start,
     ws_timer_stop,
 )

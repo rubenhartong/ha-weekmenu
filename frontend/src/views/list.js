@@ -35,19 +35,32 @@ export function listView(p) {
   });
   const removed = p.items().filter((i) => i.removed || i.qty === 0);
   return html`${seg}
-    ${locked
+    ${p.frozen && p.canEdit
+      ? html`<div class="note" style="margin-bottom:8px">${icon(I.info, "sm")}<span class="grow">Deze week is besteld. Wat je nu toevoegt, komt op het voorstel van volgende week.</span></div>
+        <div class="tools">${searchField(p, "addnext", "Voor volgende week toevoegen")}</div>`
+      : locked
       ? html`<div class="note" style="margin-bottom:8px">${icon(I.info, "sm")}<span class="grow">${p.canEdit ? "Deze lijst staat in je Picnic-mandje." : "Je kunt deze lijst alleen bekijken."}</span>
           ${p.canEdit && p.plan.status === "approved" ? html`<button class="link" @click=${() => p.reopen()}>Aanpassen</button>` : nothing}</div>`
       : html`<div class="tools">${searchField(p, "addweek", "Product toevoegen")}
           <button class="btn plain sm" ?disabled=${p.ui.priceLoading} @click=${() => p.priceCheck()}>
             ${p.ui.priceLoading ? html`${icon(I.loading, "spin")}Picnic doorzoeken…` : html`${icon(I.euro)}Goedkoper alternatief zoeken`}</button></div>`}
     ${p.summary.unlinked && !locked ? html`<div class="note attention" style="margin-top:8px">${icon(I.link, "sm")}<span>${plural(p.summary.unlinked, "product is", "producten zijn")} niet gekoppeld aan Picnic. Tik op <b>Koppel</b>, anders kiest Picnic zelf een product op naam.</span></div>` : nothing}
+    ${carryOver(p)}
     ${!active.length && ordered.length ? html`<div class="empty">${icon(I.check)}<p>Alles van deze lijst is besteld.</p></div>` : nothing}
     ${groups}
     ${ordered.length ? html`<details class="removed ordered"><summary>${icon(I.check, "sm")}Al besteld (${ordered.length})</summary>
       <div class="group">${ordered.map((i) => html`<div class="r"><span>${i.name}</span><span class="num">${i.qty}×</span></div>`)}</div></details>` : nothing}
     ${removed.length && !locked ? html`<details class="removed"><summary>${icon(I.trash, "sm")}Weggehaald (${removed.length})</summary>
       <div class="group">${removed.map((i) => html`<div class="r"><span>${i.name}</span><button class="link" @click=${() => p.restore(i)}>Terugzetten</button></div>`)}</div></details>` : nothing}`;
+}
+
+/** Added after this week was ordered: goes onto next week's proposal. */
+function carryOver(p) {
+  const carry = p.data?.carry_over || [];
+  if (!carry.length) return nothing;
+  return html`<div class="gh"><span>Voor volgende week</span><span>${plural(carry.length, "product", "producten")}</span></div>
+    <div class="group carry">${carry.map((i) => html`<div class="r"><span>${i.qty > 1 ? `${i.qty}× ` : ""}${i.name}</span>
+      ${p.canEdit ? html`<button class="link" @click=${() => p.ws({ type: "weekmenu/carry_remove", key: i.key })}>Weghalen</button>` : nothing}</div>`)}</div>`;
 }
 
 function row(p, i, locked) {

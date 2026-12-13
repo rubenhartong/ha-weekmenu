@@ -32,7 +32,7 @@ approve:
         boolean:
 add_text:
   name: Producten toevoegen
-  description: Voegt producten toe aan deze week, bijv. "hagelslag, 2x komkommer".
+  description: Voegt producten toe aan deze week, bijv. "hagelslag, 2x komkommer". Is deze week al besteld (na de besteldeadline), dan komen ze op het volgende voorstel. Antwoord: target week of next_week.
   fields:
     text:
       name: Tekst

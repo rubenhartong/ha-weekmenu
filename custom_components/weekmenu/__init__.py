@@ -84,6 +84,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekmenuConfigEntry) -> 
         try:
             await mgr.sync_picnic(force=False)
         except Exception as err:  # noqa: BLE001
+            # recorded in mgr.data["sync"] (sensor + panel); logged once as a warning when it starts failing
             _LOGGER.debug("Picnic bijwerken mislukt: %s", err)
 
     entry.async_on_unload(async_track_time_interval(hass, _sync, timedelta(minutes=SYNC_MINUTES)))

@@ -29,8 +29,9 @@ def async_register(hass: HomeAssistant) -> None:
     async def sync_picnic(call: ServiceCall) -> ServiceResponse:
         return await get_manager(hass).sync_picnic(force=True)
 
-    async def add_text(call: ServiceCall) -> None:
-        get_manager(hass).add_items(parse_text_items(call.data["text"]))
+    async def add_text(call: ServiceCall) -> ServiceResponse:
+        # target "next_week" when this week is already ordered: it goes onto the next proposal
+        return {"target": get_manager(hass).add_items(parse_text_items(call.data["text"]))}
 
     async def michelle_choose(call: ServiceCall) -> None:
         get_manager(hass).michelle_choose(call.data.get("option_id"))
@@ -90,7 +91,13 @@ def async_register(hass: HomeAssistant) -> None:
         supports_response=SupportsResponse.OPTIONAL,
     )
     reg(DOMAIN, "sync_picnic", sync_picnic, supports_response=SupportsResponse.OPTIONAL)
-    reg(DOMAIN, "add_text", add_text, schema=vol.Schema({vol.Required("text"): cv.string}))
+    reg(
+        DOMAIN,
+        "add_text",
+        add_text,
+        schema=vol.Schema({vol.Required("text"): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     reg(DOMAIN, "michelle_choose", michelle_choose, schema=vol.Schema({vol.Optional("option_id"): vol.Any(cv.string, None)}))
     reg(
         DOMAIN,

@@ -87,6 +87,11 @@ class StatusSensor(WeekmenuSensor):
             "approved_at": plan.get("approved_at"),
             "progress": plan.get("progress"),
             "picnic_via": self.mgr.picnic_backend(),  # mcp / core / None
+            "ordered": self.mgr.cart_frozen(plan),  # past the order deadline: the list no longer changes
+            "carry_over": [i["name"] for i in self.mgr.data.get("carry_over") or []],
+            "sync_ok": (self.mgr.data.get("sync") or {}).get("ok"),
+            "sync_error": (self.mgr.data.get("sync") or {}).get("error"),
+            "sync_failing_since": (self.mgr.data.get("sync") or {}).get("since"),
         }
 
 

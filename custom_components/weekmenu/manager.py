@@ -48,6 +48,13 @@ def _empty_data() -> dict[str, Any]:
         "preferences": {},
         "feedback": [],
         "timers": [],
+        # added while this week's cart could no longer change ("vuilniszakken zijn bijna op" on a wednesday):
+        # goes onto the next plan
+        "carry_over": [],
+        # every recipe ever proposed, so it can be found and cooked again (key: slug of the title)
+        "recipe_book": {},
+        # last comparison with Picnic (MCP add-on): {at, ok, error}
+        "sync": None,
         "updated_at": None,
     }
 
@@ -128,6 +135,10 @@ def norm_recipe(raw: dict[str, Any], default_id: str) -> dict[str, Any]:
     return r
 
 
+# recipe fields kept in the recipe book
+BOOK_FIELDS = ("emoji", "image_url", "image_id", "minutes", "servings", "price", "pantry", "steps", "tips", "why")
+BOOK_MAX = 400
+
 TEXT_ITEM_RE = re.compile(r"^\s*(\d+)\s*[x×]?\s+(.+?)\s*$", re.IGNORECASE)
 
 
@@ -174,6 +185,8 @@ class WeekmenuManager:
             for field in ("delivery", "order_deadline"):
                 if not plan.get(f"{field}_at") and plan.get(field):
                     plan[f"{field}_at"] = schema.iso_or_none(schema.parse_when(plan[field], plan.get("week"), tz))
+        if plan and not self.data.get("recipe_book"):
+            self._archive_recipes(plan, plan.get("recipes") or [])
         self._restore_timers()
 
     @callback
@@ -211,6 +224,10 @@ class WeekmenuManager:
             "timers": self.data.get("timers") or [],
             "view": logic.view(self.data.get("plan")),
             "claude_ready": bool(self._claude_link()),
+            "frozen": self.cart_frozen(),
+            "carry_over": self.data.get("carry_over") or [],
+            "sync": self.data.get("sync"),
+            "book_size": len(self.data.get("recipe_book") or {}),
             "updated_at": self.data.get("updated_at"),
         }
 
@@ -230,10 +247,34 @@ class WeekmenuManager:
             raise HomeAssistantError("Er is nog geen weekvoorstel.")
         return plan
 
-    def _editable(self) -> dict[str, Any]:
+    def cart_frozen(self, plan: dict[str, Any] | None = None) -> bool:
+        """Approved and past the order deadline (or the delivery): this week's cart no longer changes."""
+        plan = plan if plan is not None else self.data.get("plan")
+        if not plan or plan.get("status") != STATUS_APPROVED:
+            return False
+        for field in ("order_deadline_at", "delivery_at"):
+            at = dt_util.parse_datetime(plan.get(field) or "")
+            if at:
+                return dt_util.utcnow() >= at
+        return False
+
+    def _editable(self, reopen: bool = True) -> dict[str, Any]:
+        """The plan, if its shopping list may still change.
+
+        The server enforces this, not just the panel: a change from a notification, automation or
+        service to an approved plan reopens it (status proposed), so the difference shows up as
+        'Wijzigingen naar Picnic' instead of silently not being sent. After the order deadline nothing
+        changes any more.
+        """
         plan = self._plan()
-        if plan.get("status") == STATUS_APPROVING:
+        status = plan.get("status")
+        if status == STATUS_APPROVING:
             raise HomeAssistantError("Het mandje wordt nu gevuld. Even geduld.")
+        if status == STATUS_APPROVED:
+            if self.cart_frozen(plan):
+                raise HomeAssistantError("Deze week is al besteld; de lijst verandert niet meer.")
+            if reopen:
+                plan["status"] = STATUS_PROPOSED
         return plan
 
     def _find(self, key: str) -> dict[str, Any]:
@@ -244,6 +285,9 @@ class WeekmenuManager:
 
     @callback
     def import_plan(self, plan: dict[str, Any], standard_items: list | None) -> dict[str, Any]:
+        old = self.data.get("plan") or {}
+        if old.get("status") == STATUS_APPROVING or self._approve_lock.locked():
+            raise HomeAssistantError("Het mandje wordt nu gevuld. Probeer het zo opnieuw.")
         try:
             plan = schema.validate_plan(copy.deepcopy(plan))
             if standard_items is not None:
@@ -275,6 +319,17 @@ class WeekmenuManager:
                 r["selected"] = False
         tz = dt_util.get_default_time_zone()
         week = plan.get("week")
+        # same week again (a corrected proposal): what already went to Picnic stays known, so approving
+        # only adds the difference instead of everything twice
+        sent = copy.deepcopy(old.get("sent") or {}) if week and old.get("week") == week else {}
+        items = norm_items(plan.get("items") or [], "standard")
+        carried = self.data.get("carry_over") or []
+        for c in carried:
+            existing = next((i for i in items if i["key"] == c["key"]), None)
+            if existing:
+                existing["qty"] = min(99, existing["qty"] + c["qty"])
+            else:
+                items.append({**c, "source": "extra", "note": c.get("note") or "doorgeschoven van vorige week"})
         delivery_at = schema.parse_when(plan.get("delivery_at") or plan.get("delivery"), week, tz)
         deadline_at = schema.parse_when(plan.get("order_deadline_at") or plan.get("order_deadline"), week, tz)
         self.data["plan"] = {
@@ -288,13 +343,15 @@ class WeekmenuManager:
             "status": STATUS_PROPOSED,
             "recipes": recipes,
             "days": days,
-            "items": norm_items(plan.get("items") or [], "standard"),
+            "items": items,
             "michelle": michelle,
             "questions": questions,
             "approved_at": None,
             "results": [],
-            "sent": {},
+            "sent": sent,
         }
+        self.data["carry_over"] = []
+        self._archive_recipes(self.data["plan"], recipes)
         if standard_items is not None:
             self.data["standard_items"] = norm_items(standard_items, "standard")
         logic.sync_selected(self.data["plan"])
@@ -341,6 +398,8 @@ class WeekmenuManager:
             "week": week,
             "recipes": len(recipes),
             "items": len(self.data["plan"]["items"]),
+            "carried_over": len(carried),
+            "kept_sent": len(sent),
             "delivery_at": self.data["plan"]["delivery_at"],
             "order_deadline_at": self.data["plan"]["order_deadline_at"],
         }
@@ -412,6 +471,7 @@ class WeekmenuManager:
             res = logic.choose_day(plan, day, choice)
         except logic.PlanError as err:
             raise HomeAssistantError(str(err)) from err
+        self._book_mark_chosen(plan)
         self.changed()
         recipe = next((r for r in plan.get("recipes") or [] if r.get("id") == res["choice"]), None)
         self.hass.bus.async_fire(
@@ -551,7 +611,7 @@ class WeekmenuManager:
 
     async def request_recipes(self, day: str, wish: str | None = None) -> dict[str, Any]:
         """Ask the Claude task for new options for one day (button 'Andere gerechten')."""
-        plan = self._editable()
+        plan = self._editable(reopen=False)
         if plan.get("status") == STATUS_APPROVED:
             raise HomeAssistantError("Deze week staat al in je mandje. Tik eerst op Aanpassen.")
         d = self._day(plan, day)
@@ -650,6 +710,7 @@ class WeekmenuManager:
             new_items.append({**raw, "recipe_id": rid, "source": "recipe", "key": None})
         plan["items"].extend(norm_items(new_items, "recipe"))
         d["pending"] = None
+        self._archive_recipes(plan, added)
         self.changed()
         self.hass.bus.async_fire(
             f"{DOMAIN}_options_added", {"day": d["day"], "recipes": [r.get("title") for r in added]}
@@ -659,7 +720,7 @@ class WeekmenuManager:
     # ---- price check -------------------------------------------------------
     async def price_check(self) -> dict[str, Any]:
         """Search Picnic for cheaper equivalent products for everything on this week's list."""
-        plan = self._editable()
+        plan = self._editable(reopen=False)
         if plan.get("status") == STATUS_APPROVED:
             raise HomeAssistantError("Deze lijst staat al in je mandje. Tik eerst op Aanpassen.")
         if self._mcp() is None and self._picnic_api() is None:
@@ -743,7 +804,23 @@ class WeekmenuManager:
             self.add_items([item])
 
     @callback
-    def add_items(self, raw_items: list[dict[str, Any]]) -> None:
+    def add_items(self, raw_items: list[dict[str, Any]]) -> str:
+        """Add to this week's list, or, when this week is already ordered, to next week's.
+
+        Returns "week" or "next_week" (so a voice answer can say which).
+        """
+        plan = self.data.get("plan")
+        if not plan or self.cart_frozen(plan):
+            carry = self.data.setdefault("carry_over", [])
+            for new in norm_items(raw_items, "extra"):
+                self.restock(new, "added")
+                existing = next((i for i in carry if i["key"] == new["key"]), None)
+                if existing:
+                    existing["qty"] = min(99, existing["qty"] + new["qty"])
+                else:
+                    carry.append({**new, "note": "doorgeschoven van vorige week"})
+            self.changed()
+            return "next_week"
         plan = self._editable()
         for new in norm_items(raw_items, "extra"):
             self.restock(new, "added")
@@ -753,6 +830,12 @@ class WeekmenuManager:
                 existing["removed"] = False
             else:
                 plan["items"].append(new)
+        self.changed()
+        return "week"
+
+    @callback
+    def carry_remove(self, key: str) -> None:
+        self.data["carry_over"] = [i for i in self.data.get("carry_over") or [] if i["key"] != key]
         self.changed()
 
     @callback
@@ -772,7 +855,11 @@ class WeekmenuManager:
 
     @callback
     def michelle_choose(self, option_id: str | None) -> None:
-        plan = self._editable()
+        plan = self._plan()
+        # after the order deadline her choice still counts for the reminder, just not for the cart
+        frozen = self.cart_frozen(plan)
+        if not frozen:
+            plan = self._editable()
         m = plan.get("michelle")
         if not m:
             raise HomeAssistantError("Er is deze week geen keuze voor Michelle.")
@@ -781,12 +868,14 @@ class WeekmenuManager:
             opt = next((o for o in m.get("options") or [] if o["id"] == option_id), None)
             if opt is None:
                 raise HomeAssistantError(f"Onbekende optie: {option_id}")
-        # remove previous choice's items (only after the new choice is known to be valid)
-        plan["items"] = [i for i in plan["items"] if i.get("source") != "michelle"]
         m["choice"] = option_id
-        if opt:
+        if not frozen:
+            # remove previous choice's items (only after the new choice is known to be valid)
+            plan["items"] = [i for i in plan["items"] if i.get("source") != "michelle"]
+        if opt and not frozen:
             for it in opt["items"]:
                 plan["items"].append({**copy.deepcopy(it), "source": "michelle"})
+        if opt:
             self.learn("michelle_dinsdag", opt.get("title", ""), opt["items"])
         self.changed()
         self.hass.bus.async_fire(
@@ -926,11 +1015,24 @@ class WeekmenuManager:
     @callback
     def recipe_feedback(self, recipe_id: str, rating: int, by: str | None, note: str | None) -> None:
         plan = self.data.get("plan") or {}
-        recipe = next((r for r in plan.get("recipes") or [] if r.get("id") == recipe_id), None)
+        book = self.data.setdefault("recipe_book", {})
+        if recipe_id.startswith("book:"):
+            entry = book.get(recipe_id[5:])
+            if entry is None:
+                raise HomeAssistantError("Onbekend recept.")
+            recipe = next((r for r in plan.get("recipes") or [] if _slug(r.get("title", "")) == entry["key"]), None)
+            recipe_id = recipe.get("id") if recipe else recipe_id
+            title = entry["title"]
+        else:
+            recipe = next((r for r in plan.get("recipes") or [] if r.get("id") == recipe_id), None)
+            title = recipe.get("title") if recipe else None
+            entry = book.get(_slug(title)) if title else None
+        if entry is not None:
+            entry["rating"] = 1 if rating > 0 else -1
         self.data["feedback"].append(
             {
                 "recipe_id": recipe_id,
-                "title": recipe.get("title") if recipe else None,
+                "title": title,
                 "date": dt_util.now().date().isoformat(),
                 "by": by,
                 "rating": 1 if rating > 0 else -1,
@@ -941,6 +1043,105 @@ class WeekmenuManager:
         if recipe is not None:
             recipe["rating"] = 1 if rating > 0 else -1
         self.changed()
+
+    # ---- recipe book: every proposed recipe stays findable --------------------
+    @callback
+    def _archive_recipes(self, plan: dict[str, Any], recipes: list[dict[str, Any]]) -> None:
+        book: dict[str, dict[str, Any]] = self.data.setdefault("recipe_book", {})
+        week = plan.get("week")
+        today = dt_util.now().date().isoformat()
+        for r in recipes:
+            title = str(r.get("title") or "").strip()
+            if not title:
+                continue
+            key = _slug(title)
+            ingredients = list(r.get("ingredients") or [])
+            if not ingredients:  # only products on the list: use those
+                ingredients = [
+                    f"{i['qty']}× {i['name']}" if i.get("qty", 1) > 1 else i["name"]
+                    for i in plan.get("items") or []
+                    if i.get("recipe_id") == r.get("id") and i.get("source") == "recipe"
+                ]
+            prev = book.get(key) or {}
+            weeks = [w for w in prev.get("weeks") or [] if w != week] + ([week] if week else [])
+            book[key] = {
+                **{k: r.get(k) for k in BOOK_FIELDS if r.get(k) is not None},
+                "key": key,
+                "title": title,
+                "ingredients": ingredients,
+                "weeks": weeks[-8:],
+                "chosen_weeks": prev.get("chosen_weeks") or [],
+                "rating": prev.get("rating"),
+                "first_seen": prev.get("first_seen") or today,
+                "last_seen": today,
+            }
+        if len(book) > BOOK_MAX:
+            # drop the oldest, but keep the ones we liked
+            drop = sorted(book.values(), key=lambda e: (e.get("rating") == 1, e.get("last_seen") or ""))
+            for e in drop[: len(book) - BOOK_MAX]:
+                book.pop(e["key"], None)
+
+    @callback
+    def _book_mark_chosen(self, plan: dict[str, Any]) -> None:
+        book = self.data.get("recipe_book") or {}
+        week = plan.get("week") or "?"
+        chosen = logic.chosen_ids(plan) or set()
+        for r in plan.get("recipes") or []:
+            entry = book.get(_slug(r.get("title") or ""))
+            if entry is None:
+                continue
+            weeks = [w for w in entry.get("chosen_weeks") or [] if w != week]
+            if r.get("id") in chosen:
+                weeks.append(week)
+            entry["chosen_weeks"] = weeks[-20:]
+
+    def recipe_list(self) -> list[dict[str, Any]]:
+        """Short list for the panel (no steps): searching and browsing happens there."""
+        plan = self.data.get("plan") or {}
+        in_plan = {_slug(r.get("title") or ""): r.get("id") for r in plan.get("recipes") or []}
+        out = []
+        for e in (self.data.get("recipe_book") or {}).values():
+            out.append(
+                {
+                    "key": e["key"],
+                    "title": e["title"],
+                    "emoji": e.get("emoji"),
+                    "image_url": e.get("image_url"),
+                    "image_id": e.get("image_id"),
+                    "minutes": e.get("minutes"),
+                    "price": e.get("price"),
+                    "rating": e.get("rating"),
+                    "chosen": len(e.get("chosen_weeks") or []),
+                    "last_seen": e.get("last_seen"),
+                    "plan_id": in_plan.get(e["key"]),
+                    "search": " ".join([e["title"], *[str(x) for x in e.get("ingredients") or []]]).lower()[:400],
+                }
+            )
+        out.sort(key=lambda e: (e.get("last_seen") or ""), reverse=True)
+        return out
+
+    def recipe_get(self, key: str) -> dict[str, Any]:
+        entry = (self.data.get("recipe_book") or {}).get(key)
+        if entry is None:
+            raise HomeAssistantError("Dit recept bestaat niet (meer).")
+        return copy.deepcopy(entry)
+
+    # ---- comparison with Picnic: visible when it keeps failing --------------
+    @callback
+    def note_sync(self, ok: bool, error: str | None = None) -> None:
+        prev = self.data.get("sync") or {}
+        now = dt_util.utcnow().isoformat()
+        flipped = prev.get("ok") != ok or prev.get("error") != error
+        self.data["sync"] = {
+            "at": now,
+            "ok": ok,
+            "error": (error or "")[:200] or None,
+            "since": None if ok else (prev.get("since") if prev.get("ok") is False else now),
+        }
+        if flipped:
+            if not ok:
+                _LOGGER.warning("Weekmenu kan Picnic niet bijwerken: %s", error)
+            self.changed()
 
     # ---- approve --------------------------------------------------------
     async def approve(self, allow_open_days: bool = True) -> dict[str, Any]:
@@ -1052,19 +1253,28 @@ class WeekmenuManager:
         if not force and not logic.sync_window_open(plan, dt_util.utcnow()):
             return {"skipped": True}
         async with self._sync_lock:
-            since = dt_util.parse_datetime(plan.get("generated_at") or "")
-            docs = [await mcp.cart()]
-            for d in await mcp.deliveries(5):
-                created = dt_util.parse_datetime(d.get("creation_time") or "")
-                if d.get("status") == "CANCELLED" or (since and created and created < since):
-                    continue
-                docs.append(await mcp.delivery(str(d.get("delivery_id") or d.get("id"))))
-            ordered: dict[str, dict[str, Any]] = {}
-            for doc in docs:
-                for a in ordered_articles(doc):
-                    row = ordered.setdefault(a["picnic_id"], {**a, "qty": 0})
-                    row["qty"] += a["qty"]
-            return self._apply_sync(plan, list(ordered.values()))
+            try:
+                return await self._sync_locked(plan, mcp)
+            except Exception as err:
+                self.note_sync(False, str(err) or type(err).__name__)
+                raise
+
+    async def _sync_locked(self, plan: dict[str, Any], mcp: PicnicMcp) -> dict[str, Any]:
+        since = dt_util.parse_datetime(plan.get("generated_at") or "")
+        docs = [await mcp.cart()]
+        for d in await mcp.deliveries(5):
+            created = dt_util.parse_datetime(d.get("creation_time") or "")
+            if d.get("status") == "CANCELLED" or (since and created and created < since):
+                continue
+            docs.append(await mcp.delivery(str(d.get("delivery_id") or d.get("id"))))
+        ordered: dict[str, dict[str, Any]] = {}
+        for doc in docs:
+            for a in ordered_articles(doc):
+                row = ordered.setdefault(a["picnic_id"], {**a, "qty": 0})
+                row["qty"] += a["qty"]
+        result = self._apply_sync(plan, list(ordered.values()))
+        self.note_sync(True)
+        return result
 
     @callback
     def _apply_sync(self, plan: dict[str, Any], ordered: list[dict[str, Any]]) -> dict[str, Any]:

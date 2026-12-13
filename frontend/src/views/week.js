@@ -104,11 +104,18 @@ function statusCard(p) {
     ${plan.status === "proposed" && open.length && p.canEdit
       ? html`<div class="note attention">${icon(I.alert, "sm")}<span>${plural(open.length, "dag", "dagen")} nog niet gekozen (${open.map(dayName).join(", ")}). Zonder keuze kook je die dag niet.</span></div>`
       : nothing}
+    ${plan.status === "proposed" && p.openQuestions.length && p.canEdit
+      ? html`<div class="note attention">${icon(I.alert, "sm")}<span>Nog niet beantwoord: ${p.openQuestions.map((q) => q.title).join(", ")}. Daarvoor gaat er niets mee.</span></div>`
+      : nothing}
+    ${syncNote(p)}
     ${fails.length ? html`<div class="note danger">${icon(I.alert, "sm")}<div>${plural(fails.length, "product", "producten")} niet in je mandje gezet:
         <ul>${fails.map((f) => html`<li>${f.name}</li>`)}</ul></div></div>` : nothing}
     ${toRemove.length ? html`<div class="note attention">${icon(I.info, "sm")}<div>Haal zelf weg in de Picnic-app:
         <ul>${toRemove.map((r) => html`<li>${r.qty}× ${r.name}</li>`)}</ul></div></div>` : nothing}
-    ${plan.status === "approved" && p.canEdit && !p.delivered
+    ${p.frozen && !p.delivered && (p.data?.carry_over || []).length === 0
+      ? html`<div class="muted xs">Besteld. Wat je nu nog toevoegt, komt op het voorstel van volgende week.</div>`
+      : nothing}
+    ${plan.status === "approved" && p.canEdit && !p.delivered && !p.frozen
       ? html`<div class="actions">
           ${fails.length ? html`<button class="btn" @click=${() => p.approve()}>${icon(I.refresh)}Opnieuw proberen</button>` : nothing}
           <button class="btn plain" @click=${() => p.reopen()}>Aanpassen</button></div>`
@@ -116,6 +123,13 @@ function statusCard(p) {
         ? html`<div class="actions"><button class="btn plain" @click=${() => p.setUi({ tab: "list" })}>${icon(I.cart)}Bekijk lijst</button></div>`
         : nothing}
   </section>`;
+}
+
+/** Comparing with Picnic keeps failing (MCP add-on down, token changed): say so instead of silently going stale. */
+function syncNote(p) {
+  const s = p.data?.sync;
+  if (!s || s.ok !== false || p.delivered) return nothing;
+  return html`<div class="note danger">${icon(I.alert, "sm")}<span>Bijwerken met Picnic lukt niet${s.since ? ` sinds ${when(s.since)}` : ""}. Wat je via Claude of de Picnic-app bestelt, zie je hier dan niet. <span class="xs">(${s.error || "onbekende fout"})</span></span></div>`;
 }
 
 // ---------- days ----------

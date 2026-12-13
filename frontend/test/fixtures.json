@@ -7,7 +7,7 @@
    "delivery_at": "2026-11-22T12:00:00+00:00",
    "order_deadline_at": "2026-11-21T13:00:00+00:00",
    "advice": "Zalm is deze week 35% goedkoper; daarom twee visopties.",
-   "generated_at": "2026-11-29T15:28:48.028344+00:00",
+   "generated_at": "2026-12-13T13:13:34.598733+00:00",
    "status": "proposed",
    "recipes": [
     {
@@ -1078,7 +1078,710 @@
    }
   },
   "claude_ready": false,
-  "updated_at": "2026-11-29T15:28:48.028892+00:00",
+  "frozen": false,
+  "carry_over": [],
+  "sync": null,
+  "book_size": 12,
+  "updated_at": "2026-12-13T13:13:34.599371+00:00",
+  "book": [
+   {
+    "key": "snert-met-roggebrood",
+    "title": "Snert met roggebrood",
+    "emoji": "🍲",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 40,
+    "price": null,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "snert met roggebrood 1 kg spliterwten 1 rookworst 2 winterpenen"
+   },
+   {
+    "key": "kip-in-rendangsaus-met-rijst",
+    "title": "Kip in rendangsaus met rijst",
+    "emoji": "🍛",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": null,
+    "rating": 1,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "kip in rendangsaus met rijst 400 g kipdijfilet rendangpasta 300 g rijst"
+   },
+   {
+    "key": "pannenkoeken-met-appel",
+    "title": "Pannenkoeken met appel",
+    "emoji": "🥞",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": null,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "pannenkoeken met appel 250 g bloem 3 eieren 2 appels"
+   },
+   {
+    "key": "zalm-uit-de-oven-met-krieltjes-en-broccoli",
+    "title": "Zalm uit de oven met krieltjes en broccoli",
+    "emoji": "🐟",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 14.2,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r1",
+    "search": "zalm uit de oven met krieltjes en broccoli 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "kip-kerrie-met-rijst-en-sperziebonen",
+    "title": "Kip-kerrie met rijst en sperziebonen",
+    "emoji": "🍗",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 9.8,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r2",
+    "search": "kip-kerrie met rijst en sperziebonen 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "gehaktballetjes-in-tomatensaus-met-puree",
+    "title": "Gehaktballetjes in tomatensaus met puree",
+    "emoji": "🥩",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 8.9,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r3",
+    "search": "gehaktballetjes in tomatensaus met puree 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "pasta-pesto-met-kip-en-cherrytomaatjes",
+    "title": "Pasta pesto met kip en cherrytomaatjes",
+    "emoji": "🍝",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 20,
+    "price": 7.6,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r4",
+    "search": "pasta pesto met kip en cherrytomaatjes 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "macaroni-met-ham-en-kaas",
+    "title": "Macaroni met ham en kaas",
+    "emoji": "🍝",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 6.4,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r5",
+    "search": "macaroni met ham en kaas 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "boerenkoolstamppot-met-rookworst",
+    "title": "Boerenkoolstamppot met rookworst",
+    "emoji": "🥔",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 7.1,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r6",
+    "search": "boerenkoolstamppot met rookworst 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "nasi-met-satesaus-en-komkommer",
+    "title": "Nasi met satésaus en komkommer",
+    "emoji": "🍛",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 8.3,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r7",
+    "search": "nasi met satésaus en komkommer 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "wraps-met-kip-paprika-en-mais",
+    "title": "Wraps met kip, paprika en maïs",
+    "emoji": "🌮",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 20,
+    "price": 9.2,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r8",
+    "search": "wraps met kip, paprika en maïs 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "shakshuka-met-brood",
+    "title": "Shakshuka met brood",
+    "emoji": "🍳",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 6.1,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r9",
+    "search": "shakshuka met brood 2 zalmfilets 500 g krieltjes 1 broccoli"
+   }
+  ],
+  "book_full": {
+   "snert-met-roggebrood": {
+    "emoji": "🍲",
+    "minutes": 40,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     }
+    ],
+    "key": "snert-met-roggebrood",
+    "title": "Snert met roggebrood",
+    "ingredients": [
+     "1 kg spliterwten",
+     "1 rookworst",
+     "2 winterpenen"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "kip-in-rendangsaus-met-rijst": {
+    "emoji": "🍛",
+    "minutes": 30,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     }
+    ],
+    "key": "kip-in-rendangsaus-met-rijst",
+    "title": "Kip in rendangsaus met rijst",
+    "ingredients": [
+     "400 g kipdijfilet",
+     "rendangpasta",
+     "300 g rijst"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [
+     "2026-W47"
+    ],
+    "rating": 1,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "pannenkoeken-met-appel": {
+    "emoji": "🥞",
+    "minutes": 25,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     }
+    ],
+    "key": "pannenkoeken-met-appel",
+    "title": "Pannenkoeken met appel",
+    "ingredients": [
+     "250 g bloem",
+     "3 eieren",
+     "2 appels"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "zalm-uit-de-oven-met-krieltjes-en-broccoli": {
+    "emoji": "🐟",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 14.2,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "zalm −35%",
+    "key": "zalm-uit-de-oven-met-krieltjes-en-broccoli",
+    "title": "Zalm uit de oven met krieltjes en broccoli",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "kip-kerrie-met-rijst-en-sperziebonen": {
+    "emoji": "🍗",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 9.8,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "kipdij 2e halve prijs",
+    "key": "kip-kerrie-met-rijst-en-sperziebonen",
+    "title": "Kip-kerrie met rijst en sperziebonen",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "gehaktballetjes-in-tomatensaus-met-puree": {
+    "emoji": "🥩",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 8.9,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "gehaktballetjes-in-tomatensaus-met-puree",
+    "title": "Gehaktballetjes in tomatensaus met puree",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "pasta-pesto-met-kip-en-cherrytomaatjes": {
+    "emoji": "🍝",
+    "minutes": 20,
+    "servings": "2 volw. + Kai",
+    "price": 7.6,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "pesto 1+1",
+    "key": "pasta-pesto-met-kip-en-cherrytomaatjes",
+    "title": "Pasta pesto met kip en cherrytomaatjes",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "macaroni-met-ham-en-kaas": {
+    "emoji": "🍝",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 6.4,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "macaroni-met-ham-en-kaas",
+    "title": "Macaroni met ham en kaas",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "boerenkoolstamppot-met-rookworst": {
+    "emoji": "🥔",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 7.1,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "boerenkool −25%",
+    "key": "boerenkoolstamppot-met-rookworst",
+    "title": "Boerenkoolstamppot met rookworst",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "nasi-met-satesaus-en-komkommer": {
+    "emoji": "🍛",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 8.3,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "nasi-met-satesaus-en-komkommer",
+    "title": "Nasi met satésaus en komkommer",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "wraps-met-kip-paprika-en-mais": {
+    "emoji": "🌮",
+    "minutes": 20,
+    "servings": "2 volw. + Kai",
+    "price": 9.2,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "wraps 2 voor €3",
+    "key": "wraps-met-kip-paprika-en-mais",
+    "title": "Wraps met kip, paprika en maïs",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "shakshuka-met-brood": {
+    "emoji": "🍳",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 6.1,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "shakshuka-met-brood",
+    "title": "Shakshuka met brood",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   }
+  },
   "can_edit": true
  },
  "cooking": {
@@ -1089,7 +1792,7 @@
    "delivery_at": "2026-11-22T12:00:00+00:00",
    "order_deadline_at": "2026-11-21T13:00:00+00:00",
    "advice": "Zalm is deze week 35% goedkoper; daarom twee visopties.",
-   "generated_at": "2026-11-29T15:28:48.028344+00:00",
+   "generated_at": "2026-12-13T13:13:34.598733+00:00",
    "status": "proposed",
    "recipes": [
     {
@@ -1881,11 +2584,11 @@
   ],
   "timers": [
    {
-    "id": "769d352e",
+    "id": "2563651c",
     "label": "Boerenkool · stap 3",
     "seconds": 900,
-    "start": "2026-11-29T15:28:48.029519+00:00",
-    "end": "2026-11-29T15:43:48.029519+00:00",
+    "start": "2026-12-13T13:13:34.600376+00:00",
+    "end": "2026-12-13T13:28:34.600376+00:00",
     "done": false,
     "by": null,
     "recipe_id": null
@@ -2171,7 +2874,710 @@
    }
   },
   "claude_ready": false,
-  "updated_at": "2026-11-29T15:28:48.029555+00:00",
+  "frozen": false,
+  "carry_over": [],
+  "sync": null,
+  "book_size": 12,
+  "updated_at": "2026-12-13T13:13:34.600410+00:00",
+  "book": [
+   {
+    "key": "snert-met-roggebrood",
+    "title": "Snert met roggebrood",
+    "emoji": "🍲",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 40,
+    "price": null,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "snert met roggebrood 1 kg spliterwten 1 rookworst 2 winterpenen"
+   },
+   {
+    "key": "kip-in-rendangsaus-met-rijst",
+    "title": "Kip in rendangsaus met rijst",
+    "emoji": "🍛",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": null,
+    "rating": 1,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "kip in rendangsaus met rijst 400 g kipdijfilet rendangpasta 300 g rijst"
+   },
+   {
+    "key": "pannenkoeken-met-appel",
+    "title": "Pannenkoeken met appel",
+    "emoji": "🥞",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": null,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "pannenkoeken met appel 250 g bloem 3 eieren 2 appels"
+   },
+   {
+    "key": "zalm-uit-de-oven-met-krieltjes-en-broccoli",
+    "title": "Zalm uit de oven met krieltjes en broccoli",
+    "emoji": "🐟",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 14.2,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r1",
+    "search": "zalm uit de oven met krieltjes en broccoli 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "kip-kerrie-met-rijst-en-sperziebonen",
+    "title": "Kip-kerrie met rijst en sperziebonen",
+    "emoji": "🍗",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 9.8,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r2",
+    "search": "kip-kerrie met rijst en sperziebonen 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "gehaktballetjes-in-tomatensaus-met-puree",
+    "title": "Gehaktballetjes in tomatensaus met puree",
+    "emoji": "🥩",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 8.9,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r3",
+    "search": "gehaktballetjes in tomatensaus met puree 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "pasta-pesto-met-kip-en-cherrytomaatjes",
+    "title": "Pasta pesto met kip en cherrytomaatjes",
+    "emoji": "🍝",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 20,
+    "price": 7.6,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r4",
+    "search": "pasta pesto met kip en cherrytomaatjes 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "macaroni-met-ham-en-kaas",
+    "title": "Macaroni met ham en kaas",
+    "emoji": "🍝",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 6.4,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r5",
+    "search": "macaroni met ham en kaas 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "boerenkoolstamppot-met-rookworst",
+    "title": "Boerenkoolstamppot met rookworst",
+    "emoji": "🥔",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 7.1,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r6",
+    "search": "boerenkoolstamppot met rookworst 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "nasi-met-satesaus-en-komkommer",
+    "title": "Nasi met satésaus en komkommer",
+    "emoji": "🍛",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 8.3,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r7",
+    "search": "nasi met satésaus en komkommer 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "wraps-met-kip-paprika-en-mais",
+    "title": "Wraps met kip, paprika en maïs",
+    "emoji": "🌮",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 20,
+    "price": 9.2,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r8",
+    "search": "wraps met kip, paprika en maïs 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "shakshuka-met-brood",
+    "title": "Shakshuka met brood",
+    "emoji": "🍳",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 6.1,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r9",
+    "search": "shakshuka met brood 2 zalmfilets 500 g krieltjes 1 broccoli"
+   }
+  ],
+  "book_full": {
+   "snert-met-roggebrood": {
+    "emoji": "🍲",
+    "minutes": 40,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     }
+    ],
+    "key": "snert-met-roggebrood",
+    "title": "Snert met roggebrood",
+    "ingredients": [
+     "1 kg spliterwten",
+     "1 rookworst",
+     "2 winterpenen"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "kip-in-rendangsaus-met-rijst": {
+    "emoji": "🍛",
+    "minutes": 30,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     }
+    ],
+    "key": "kip-in-rendangsaus-met-rijst",
+    "title": "Kip in rendangsaus met rijst",
+    "ingredients": [
+     "400 g kipdijfilet",
+     "rendangpasta",
+     "300 g rijst"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [
+     "2026-W47"
+    ],
+    "rating": 1,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "pannenkoeken-met-appel": {
+    "emoji": "🥞",
+    "minutes": 25,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     }
+    ],
+    "key": "pannenkoeken-met-appel",
+    "title": "Pannenkoeken met appel",
+    "ingredients": [
+     "250 g bloem",
+     "3 eieren",
+     "2 appels"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "zalm-uit-de-oven-met-krieltjes-en-broccoli": {
+    "emoji": "🐟",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 14.2,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "zalm −35%",
+    "key": "zalm-uit-de-oven-met-krieltjes-en-broccoli",
+    "title": "Zalm uit de oven met krieltjes en broccoli",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "kip-kerrie-met-rijst-en-sperziebonen": {
+    "emoji": "🍗",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 9.8,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "kipdij 2e halve prijs",
+    "key": "kip-kerrie-met-rijst-en-sperziebonen",
+    "title": "Kip-kerrie met rijst en sperziebonen",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "gehaktballetjes-in-tomatensaus-met-puree": {
+    "emoji": "🥩",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 8.9,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "gehaktballetjes-in-tomatensaus-met-puree",
+    "title": "Gehaktballetjes in tomatensaus met puree",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "pasta-pesto-met-kip-en-cherrytomaatjes": {
+    "emoji": "🍝",
+    "minutes": 20,
+    "servings": "2 volw. + Kai",
+    "price": 7.6,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "pesto 1+1",
+    "key": "pasta-pesto-met-kip-en-cherrytomaatjes",
+    "title": "Pasta pesto met kip en cherrytomaatjes",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "macaroni-met-ham-en-kaas": {
+    "emoji": "🍝",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 6.4,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "macaroni-met-ham-en-kaas",
+    "title": "Macaroni met ham en kaas",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "boerenkoolstamppot-met-rookworst": {
+    "emoji": "🥔",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 7.1,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "boerenkool −25%",
+    "key": "boerenkoolstamppot-met-rookworst",
+    "title": "Boerenkoolstamppot met rookworst",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "nasi-met-satesaus-en-komkommer": {
+    "emoji": "🍛",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 8.3,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "nasi-met-satesaus-en-komkommer",
+    "title": "Nasi met satésaus en komkommer",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "wraps-met-kip-paprika-en-mais": {
+    "emoji": "🌮",
+    "minutes": 20,
+    "servings": "2 volw. + Kai",
+    "price": 9.2,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "wraps 2 voor €3",
+    "key": "wraps-met-kip-paprika-en-mais",
+    "title": "Wraps met kip, paprika en maïs",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "shakshuka-met-brood": {
+    "emoji": "🍳",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 6.1,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "shakshuka-met-brood",
+    "title": "Shakshuka met brood",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   }
+  },
   "can_edit": true
  },
  "approved": {
@@ -2182,7 +3588,7 @@
    "delivery_at": "2026-11-22T12:00:00+00:00",
    "order_deadline_at": "2026-11-21T13:00:00+00:00",
    "advice": "Zalm is deze week 35% goedkoper; daarom twee visopties.",
-   "generated_at": "2026-11-29T15:28:48.028344+00:00",
+   "generated_at": "2026-12-13T13:13:34.598733+00:00",
    "status": "approved",
    "recipes": [
     {
@@ -2934,7 +4340,7 @@
      "custom": null
     }
    ],
-   "approved_at": "2026-11-29T15:28:48.030551+00:00",
+   "approved_at": "2026-12-13T13:13:34.602245+00:00",
    "results": [
     {
      "key": "p-s1",
@@ -3123,7 +4529,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s1"
+     "key": "p-s1",
+     "ordered": true
     },
     {
      "name": "Volkoren brood",
@@ -3139,7 +4546,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s2"
+     "key": "p-s2",
+     "ordered": true
     },
     {
      "name": "Bananen",
@@ -3155,7 +4563,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s3"
+     "key": "p-s3",
+     "ordered": true
     },
     {
      "name": "Griekse yoghurt",
@@ -3174,7 +4583,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s4"
+     "key": "p-s4",
+     "ordered": true
     },
     {
      "name": "Vuilniszakken",
@@ -3190,7 +4600,8 @@
      "note": "laatst 6 weken geleden",
      "question": null,
      "removed": false,
-     "key": "p-s5"
+     "key": "p-s5",
+     "ordered": true
     },
     {
      "name": "Bakpapier",
@@ -3206,7 +4617,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "n-bakpapier"
+     "key": "n-bakpapier",
+     "ordered": true
     },
     {
      "name": "Zalmfilet 2 stuks",
@@ -3231,7 +4643,8 @@
      ],
      "recipes": [
       "🐟 Zalm"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Krieltjes 500 g",
@@ -3253,7 +4666,8 @@
      ],
      "recipes": [
       "🐟 Zalm"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Broccoli",
@@ -3275,7 +4689,8 @@
      ],
      "recipes": [
       "🐟 Zalm"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Pesto genovese",
@@ -3300,7 +4715,8 @@
      ],
      "recipes": [
       "🍝 Pasta pesto"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Kipfilet 300 g",
@@ -3322,7 +4738,8 @@
      ],
      "recipes": [
       "🍝 Pasta pesto"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Boerenkool gesneden",
@@ -3344,7 +4761,8 @@
      ],
      "recipes": [
       "🥔 Stamppot"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Rookworst",
@@ -3366,7 +4784,8 @@
      ],
      "recipes": [
       "🥔 Stamppot"
-     ]
+     ],
+     "ordered": true
     }
    ],
    "summary": {
@@ -3387,7 +4806,11 @@
    }
   },
   "claude_ready": false,
-  "updated_at": "2026-11-29T15:28:48.030553+00:00",
+  "frozen": true,
+  "carry_over": [],
+  "sync": null,
+  "book_size": 12,
+  "updated_at": "2026-12-13T13:13:34.602248+00:00",
   "can_edit": true
  },
  "delivered": {
@@ -3398,7 +4821,7 @@
    "delivery_at": "2026-11-22T12:00:00+01:00",
    "order_deadline_at": "2026-11-21T13:00:00+00:00",
    "advice": "Zalm is deze week 35% goedkoper; daarom twee visopties.",
-   "generated_at": "2026-11-29T15:28:48.028344+00:00",
+   "generated_at": "2026-12-13T13:13:34.598733+00:00",
    "status": "approved",
    "recipes": [
     {
@@ -4150,7 +5573,7 @@
      "custom": null
     }
    ],
-   "approved_at": "2026-11-29T15:28:48.030551+00:00",
+   "approved_at": "2026-12-13T13:13:34.602245+00:00",
    "results": [
     {
      "key": "p-s1",
@@ -4339,7 +5762,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s1"
+     "key": "p-s1",
+     "ordered": true
     },
     {
      "name": "Volkoren brood",
@@ -4355,7 +5779,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s2"
+     "key": "p-s2",
+     "ordered": true
     },
     {
      "name": "Bananen",
@@ -4371,7 +5796,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s3"
+     "key": "p-s3",
+     "ordered": true
     },
     {
      "name": "Griekse yoghurt",
@@ -4390,7 +5816,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "p-s4"
+     "key": "p-s4",
+     "ordered": true
     },
     {
      "name": "Vuilniszakken",
@@ -4406,7 +5833,8 @@
      "note": "laatst 6 weken geleden",
      "question": null,
      "removed": false,
-     "key": "p-s5"
+     "key": "p-s5",
+     "ordered": true
     },
     {
      "name": "Bakpapier",
@@ -4422,7 +5850,8 @@
      "note": null,
      "question": null,
      "removed": false,
-     "key": "n-bakpapier"
+     "key": "n-bakpapier",
+     "ordered": true
     },
     {
      "name": "Zalmfilet 2 stuks",
@@ -4447,7 +5876,8 @@
      ],
      "recipes": [
       "🐟 Zalm"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Krieltjes 500 g",
@@ -4469,7 +5899,8 @@
      ],
      "recipes": [
       "🐟 Zalm"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Broccoli",
@@ -4491,7 +5922,8 @@
      ],
      "recipes": [
       "🐟 Zalm"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Pesto genovese",
@@ -4516,7 +5948,8 @@
      ],
      "recipes": [
       "🍝 Pasta pesto"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Kipfilet 300 g",
@@ -4538,7 +5971,8 @@
      ],
      "recipes": [
       "🍝 Pasta pesto"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Boerenkool gesneden",
@@ -4560,7 +5994,8 @@
      ],
      "recipes": [
       "🥔 Stamppot"
-     ]
+     ],
+     "ordered": true
     },
     {
      "name": "Rookworst",
@@ -4582,7 +6017,8 @@
      ],
      "recipes": [
       "🥔 Stamppot"
-     ]
+     ],
+     "ordered": true
     }
    ],
    "summary": {
@@ -4603,7 +6039,717 @@
    }
   },
   "claude_ready": false,
-  "updated_at": "2026-11-29T15:28:48.030553+00:00",
+  "frozen": true,
+  "carry_over": [
+   {
+    "key": "n-vuilniszakken",
+    "name": "Vuilniszakken",
+    "qty": 1,
+    "source": "extra"
+   }
+  ],
+  "sync": null,
+  "book_size": 12,
+  "updated_at": "2026-12-13T13:13:34.602248+00:00",
+  "book": [
+   {
+    "key": "snert-met-roggebrood",
+    "title": "Snert met roggebrood",
+    "emoji": "🍲",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 40,
+    "price": null,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "snert met roggebrood 1 kg spliterwten 1 rookworst 2 winterpenen"
+   },
+   {
+    "key": "kip-in-rendangsaus-met-rijst",
+    "title": "Kip in rendangsaus met rijst",
+    "emoji": "🍛",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": null,
+    "rating": 1,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "kip in rendangsaus met rijst 400 g kipdijfilet rendangpasta 300 g rijst"
+   },
+   {
+    "key": "pannenkoeken-met-appel",
+    "title": "Pannenkoeken met appel",
+    "emoji": "🥞",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": null,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": null,
+    "search": "pannenkoeken met appel 250 g bloem 3 eieren 2 appels"
+   },
+   {
+    "key": "zalm-uit-de-oven-met-krieltjes-en-broccoli",
+    "title": "Zalm uit de oven met krieltjes en broccoli",
+    "emoji": "🐟",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 14.2,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r1",
+    "search": "zalm uit de oven met krieltjes en broccoli 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "kip-kerrie-met-rijst-en-sperziebonen",
+    "title": "Kip-kerrie met rijst en sperziebonen",
+    "emoji": "🍗",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 9.8,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r2",
+    "search": "kip-kerrie met rijst en sperziebonen 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "gehaktballetjes-in-tomatensaus-met-puree",
+    "title": "Gehaktballetjes in tomatensaus met puree",
+    "emoji": "🥩",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 8.9,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r3",
+    "search": "gehaktballetjes in tomatensaus met puree 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "pasta-pesto-met-kip-en-cherrytomaatjes",
+    "title": "Pasta pesto met kip en cherrytomaatjes",
+    "emoji": "🍝",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 20,
+    "price": 7.6,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r4",
+    "search": "pasta pesto met kip en cherrytomaatjes 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "macaroni-met-ham-en-kaas",
+    "title": "Macaroni met ham en kaas",
+    "emoji": "🍝",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 6.4,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r5",
+    "search": "macaroni met ham en kaas 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "boerenkoolstamppot-met-rookworst",
+    "title": "Boerenkoolstamppot met rookworst",
+    "emoji": "🥔",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 30,
+    "price": 7.1,
+    "rating": null,
+    "chosen": 1,
+    "last_seen": "2026-12-13",
+    "plan_id": "r6",
+    "search": "boerenkoolstamppot met rookworst 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "nasi-met-satesaus-en-komkommer",
+    "title": "Nasi met satésaus en komkommer",
+    "emoji": "🍛",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 8.3,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r7",
+    "search": "nasi met satésaus en komkommer 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "wraps-met-kip-paprika-en-mais",
+    "title": "Wraps met kip, paprika en maïs",
+    "emoji": "🌮",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 20,
+    "price": 9.2,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r8",
+    "search": "wraps met kip, paprika en maïs 2 zalmfilets 500 g krieltjes 1 broccoli"
+   },
+   {
+    "key": "shakshuka-met-brood",
+    "title": "Shakshuka met brood",
+    "emoji": "🍳",
+    "image_url": null,
+    "image_id": null,
+    "minutes": 25,
+    "price": 6.1,
+    "rating": null,
+    "chosen": 0,
+    "last_seen": "2026-12-13",
+    "plan_id": "r9",
+    "search": "shakshuka met brood 2 zalmfilets 500 g krieltjes 1 broccoli"
+   }
+  ],
+  "book_full": {
+   "snert-met-roggebrood": {
+    "emoji": "🍲",
+    "minutes": 40,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     }
+    ],
+    "key": "snert-met-roggebrood",
+    "title": "Snert met roggebrood",
+    "ingredients": [
+     "1 kg spliterwten",
+     "1 rookworst",
+     "2 winterpenen"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "kip-in-rendangsaus-met-rijst": {
+    "emoji": "🍛",
+    "minutes": 30,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     }
+    ],
+    "key": "kip-in-rendangsaus-met-rijst",
+    "title": "Kip in rendangsaus met rijst",
+    "ingredients": [
+     "400 g kipdijfilet",
+     "rendangpasta",
+     "300 g rijst"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [
+     "2026-W47"
+    ],
+    "rating": 1,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "pannenkoeken-met-appel": {
+    "emoji": "🥞",
+    "minutes": 25,
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     }
+    ],
+    "key": "pannenkoeken-met-appel",
+    "title": "Pannenkoeken met appel",
+    "ingredients": [
+     "250 g bloem",
+     "3 eieren",
+     "2 appels"
+    ],
+    "weeks": [
+     "2026-W47"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "zalm-uit-de-oven-met-krieltjes-en-broccoli": {
+    "emoji": "🐟",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 14.2,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "zalm −35%",
+    "key": "zalm-uit-de-oven-met-krieltjes-en-broccoli",
+    "title": "Zalm uit de oven met krieltjes en broccoli",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "kip-kerrie-met-rijst-en-sperziebonen": {
+    "emoji": "🍗",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 9.8,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "kipdij 2e halve prijs",
+    "key": "kip-kerrie-met-rijst-en-sperziebonen",
+    "title": "Kip-kerrie met rijst en sperziebonen",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "gehaktballetjes-in-tomatensaus-met-puree": {
+    "emoji": "🥩",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 8.9,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "gehaktballetjes-in-tomatensaus-met-puree",
+    "title": "Gehaktballetjes in tomatensaus met puree",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "pasta-pesto-met-kip-en-cherrytomaatjes": {
+    "emoji": "🍝",
+    "minutes": 20,
+    "servings": "2 volw. + Kai",
+    "price": 7.6,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "pesto 1+1",
+    "key": "pasta-pesto-met-kip-en-cherrytomaatjes",
+    "title": "Pasta pesto met kip en cherrytomaatjes",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "macaroni-met-ham-en-kaas": {
+    "emoji": "🍝",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 6.4,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "macaroni-met-ham-en-kaas",
+    "title": "Macaroni met ham en kaas",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "boerenkoolstamppot-met-rookworst": {
+    "emoji": "🥔",
+    "minutes": 30,
+    "servings": "2 volw. + Kai",
+    "price": 7.1,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "boerenkool −25%",
+    "key": "boerenkoolstamppot-met-rookworst",
+    "title": "Boerenkoolstamppot met rookworst",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [
+     "2026-W48"
+    ],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "nasi-met-satesaus-en-komkommer": {
+    "emoji": "🍛",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 8.3,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "nasi-met-satesaus-en-komkommer",
+    "title": "Nasi met satésaus en komkommer",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "wraps-met-kip-paprika-en-mais": {
+    "emoji": "🌮",
+    "minutes": 20,
+    "servings": "2 volw. + Kai",
+    "price": 9.2,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "why": "wraps 2 voor €3",
+    "key": "wraps-met-kip-paprika-en-mais",
+    "title": "Wraps met kip, paprika en maïs",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   },
+   "shakshuka-met-brood": {
+    "emoji": "🍳",
+    "minutes": 25,
+    "servings": "2 volw. + Kai",
+    "price": 6.1,
+    "pantry": [
+     "olijfolie",
+     "peper",
+     "zout"
+    ],
+    "steps": [
+     {
+      "text": "Verwarm de oven voor op 200 °C."
+     },
+     {
+      "text": "Snijd de krieltjes doormidden en meng met olie, peper en zout."
+     },
+     {
+      "text": "Bak de krieltjes 15 minuten in de oven.",
+      "timer_sec": 900
+     },
+     {
+      "text": "Leg de zalm erbij en bak nog 12 minuten.",
+      "timer_sec": 720
+     },
+     {
+      "text": "Kook de broccoli 5 minuten en serveer."
+     }
+    ],
+    "tips": {
+     "michelle": "Zalm door en door gaar.",
+     "kai": "Graatjes checken, kleine stukjes."
+    },
+    "key": "shakshuka-met-brood",
+    "title": "Shakshuka met brood",
+    "ingredients": [
+     "2 zalmfilets",
+     "500 g krieltjes",
+     "1 broccoli"
+    ],
+    "weeks": [
+     "2026-W48"
+    ],
+    "chosen_weeks": [],
+    "rating": null,
+    "first_seen": "2026-12-13",
+    "last_seen": "2026-12-13"
+   }
+  },
   "can_edit": true
  },
  "empty": {
@@ -4612,6 +6758,10 @@
   "timers": [],
   "view": null,
   "claude_ready": false,
+  "frozen": false,
+  "carry_over": [],
+  "sync": null,
+  "book_size": 0,
   "updated_at": null,
   "can_edit": true
  }

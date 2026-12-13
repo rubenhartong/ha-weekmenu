@@ -252,7 +252,7 @@ main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-
 .price.unknown { color: var(--wm-text2); font-weight: var(--wm-fw-regular); }
 details.removed { margin-top: var(--wm-s5); }
 details.removed summary { cursor: pointer; color: var(--wm-text2); font-weight: var(--wm-fw-medium); padding: var(--wm-s2) var(--wm-s1); list-style: none; display: flex; align-items: center; gap: var(--wm-s2); }
-details.removed .r { display: flex; justify-content: space-between; align-items: center; padding: var(--wm-s2) var(--wm-s4); color: var(--wm-text2); }
+details.removed .r, .group.carry .r { display: flex; justify-content: space-between; align-items: center; padding: var(--wm-s2) var(--wm-s4); color: var(--wm-text2); }
 
 /* ---------- empty / skeleton ---------- */
 .empty { text-align: center; padding: var(--wm-s6) var(--wm-s4); color: var(--wm-text2); display: grid; justify-items: center; gap: var(--wm-s3); }

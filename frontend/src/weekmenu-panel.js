@@ -4,7 +4,7 @@
 import { LitElement, html, nothing } from "lit";
 import { styles } from "./styles.js";
 import { I, icon } from "./icons.js";
-import { dayName, eur, plural, when } from "./format.js";
+import { dateRange, dayName, eur, plural, when } from "./format.js";
 import { dots, weekView } from "./views/week.js";
 import { listView } from "./views/list.js";
 import { cookPick, cookView } from "./views/cook.js";
@@ -34,6 +34,7 @@ class WeekmenuPanel extends LitElement {
     toast: { state: true },
     sugg: { state: true },
     now: { state: true },
+    book: { state: true },
   };
 
   constructor() {
@@ -44,6 +45,7 @@ class WeekmenuPanel extends LitElement {
     this.ov = { items: {}, days: {} }; // optimistic changes until the server confirms
     this.sugg = {};
     this.now = Date.now();
+    this.book = null; // recipe book (short list), loaded when the Koken tab opens
     this._seq = 0;
     this._rang = new Set();
     this._onVisible = () => this._visibility();
@@ -232,6 +234,9 @@ class WeekmenuPanel extends LitElement {
   get summary() { return this.data?.view?.summary || {}; }
   get canEdit() { return this.data?.can_edit !== false; }
   get locked() { return ["approved", "approving"].includes(this.plan?.status) || !this.canEdit; }
+  /** Past the order deadline: this week's list no longer changes; additions go to next week. */
+  get frozen() { return !!this.data?.frozen; }
+  get openQuestions() { return (this.plan?.questions || []).filter((q) => q.choice == null); }
   get userName() { return (this.hass?.user?.name || "").toLowerCase(); }
   items() {
     const base = this.data?.view?.items || this.plan?.items || [];
@@ -252,6 +257,20 @@ class WeekmenuPanel extends LitElement {
     return at ? (Date.now() - at < PENDING_MS ? "busy" : "expired") : null;
   }
   setUi(patch) { this.ui = { ...this.ui, ...patch }; }
+
+  goTab(tab) {
+    this.setUi({ tab });
+    if (tab === "cook") this.loadBook();
+  }
+
+  async loadBook() {
+    try {
+      const r = await this.ws({ type: "weekmenu/recipes" }, { quiet: true });
+      this.book = r?.recipes || [];
+    } catch (_) {
+      this.book = this.book || [];
+    }
+  }
 
   // ---------- websocket ----------
   async ws(msg, { quiet = false } = {}) {
@@ -321,7 +340,7 @@ class WeekmenuPanel extends LitElement {
       this.showToast(`Gekoppeld aan ${it.name}`);
     } else {
       await this.ws({ type: "weekmenu/add_item", item, qty: 1, target: field === "addstd" ? "standard" : "week" });
-      this.showToast(`${it.name} toegevoegd`);
+      this.showToast(field === "addnext" ? `${it.name} staat op de lijst voor volgende week` : `${it.name} toegevoegd`);
     }
   }
 
@@ -338,8 +357,8 @@ class WeekmenuPanel extends LitElement {
       await this.ws({ type: "weekmenu/answer_text", question_id: field.slice(4), text });
       this.showToast("Genoteerd. Die bied ik volgende keer ook aan.");
     } else {
-      await this.ws({ type: field === "addweek" ? "weekmenu/add_text" : "weekmenu/standard_add", text });
-      this.showToast(field === "addweek" ? "Toegevoegd. Nog niet gekoppeld aan Picnic." : "Toegevoegd");
+      const r = await this.ws({ type: field === "addstd" ? "weekmenu/standard_add" : "weekmenu/add_text", text });
+      this.showToast(field === "addstd" ? "Toegevoegd" : r?.target === "next_week" ? "Staat op de lijst voor volgende week" : "Toegevoegd. Nog niet gekoppeld aan Picnic.");
     }
   }
 
@@ -434,11 +453,26 @@ class WeekmenuPanel extends LitElement {
     this._wakeLock();
   }
 
+  /** A recipe from the recipe book (an earlier week): fetched in full, then cooked like any other. */
+  async openBook(key) {
+    try {
+      const e = await this.ws({ type: "weekmenu/recipe", key });
+      const id = `book:${key}`;
+      this.setUi({ cook: { rid: id, recipe: { ...e, id }, step: -1, checked: {} }, sheet: null });
+      this._wakeLock();
+    } catch (_) { /* toast */ }
+  }
+
+  cookRecipe() {
+    const c = this.ui.cook;
+    return c ? c.recipe || this.recipe(c.rid) : null;
+  }
+
   closeCook() { this.setUi({ cook: null }); this._releaseWake(); }
 
   cookStep(delta) {
     const c = this.ui.cook;
-    const n = (this.recipe(c.rid)?.steps || []).length;
+    const n = (this.cookRecipe()?.steps || []).length;
     this.setUi({ cook: { ...c, step: Math.max(-1, Math.min(n, c.step + delta)) } });
   }
 
@@ -529,12 +563,12 @@ class WeekmenuPanel extends LitElement {
         ${this.narrow ? html`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : nothing}
         <h1>Weekmenu${this.plan ? html`<span class="sub">${this._subtitle()}</span>` : nothing}</h1>
         ${this.narrow ? nothing : html`<nav class="htabs" role="tablist">${tabs.map(([k, l, ic]) => html`
-          <button role="tab" aria-selected=${this.ui.tab === k} @click=${() => this.setUi({ tab: k })}>${icon(ic)}${l}</button>`)}</nav>`}
+          <button role="tab" aria-selected=${this.ui.tab === k} @click=${() => this.goTab(k)}>${icon(ic)}${l}</button>`)}</nav>`}
       </header>
       <main><div class="wrap">${this._body()}</div></main>
       ${bar}
       ${this.narrow ? html`<nav class="tabbar" role="tablist">${tabs.map(([k, l, ic]) => html`
-        <button role="tab" aria-selected=${this.ui.tab === k} @click=${() => this.setUi({ tab: k })}>
+        <button role="tab" aria-selected=${this.ui.tab === k} @click=${() => this.goTab(k)}>
           <span class="pill">${icon(ic)}</span>${l}${k === "week" && openDays && !this.locked ? html`<span class="badge" aria-label="${openDays} open">${openDays}</span>` : nothing}
         </button>`)}</nav>` : nothing}
       ${sheets(this)}
@@ -546,8 +580,10 @@ class WeekmenuPanel extends LitElement {
 
   _subtitle() {
     const p = this.plan;
+    // the days we cook (e.g. "14–18 dec"); the ISO week of the proposal is the week before, so not that
+    const range = dateRange((p.days || []).map((d) => d.date).filter(Boolean));
     const wk = /W(\d+)/.exec(p.week || "")?.[1];
-    return [wk ? `Week ${Number(wk)}` : "", this.status().label].filter(Boolean).join(" · ");
+    return [range || (wk ? `Week ${Number(wk)}` : ""), this.frozen && !this.delivered ? "Besteld" : this.status().label].filter(Boolean).join(" · ");
   }
 
   _body() {

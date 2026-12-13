@@ -4,7 +4,7 @@ Boodschappen (Picnic), recepten en kookmodus in één paneel in de HA-zijbalk.
 
 - **Week:** *Vanavond* (gerecht van vandaag, direct koken), beoordelen van gisteren, keuze per dag, status met totaal en voordeel, keuze voor Michelle bij een late dienst op dinsdag, snackvragen.
 - **Lijst:** producten per groep met foto, +/− en swipe om weg te halen (met Ongedaan), producten koppelen aan Picnic, goedkoper alternatief zoeken. Segment *Elke week* voor de vaste lijst.
-- **Koken:** klaarzetten-checklist, één stap per scherm (swipen of tikken), timers op de server (lopen door als de app dicht is), scherm blijft aan, duim omhoog/omlaag na afloop.
+- **Koken:** alle gekozen gerechten van deze week, en daaronder **Alle recepten**: de andere opties van deze week en alle recepten van eerdere weken, doorzoekbaar op gerecht of ingrediënt. Elk recept kun je koken: klaarzetten-checklist, één stap per scherm (swipen of tikken), timers op de server (lopen door als de app dicht is), scherm blijft aan, duim omhoog/omlaag na afloop.
 - **Naar Picnic:** eerst een overzicht (aantal, totaal, open dagen, niet-gekoppelde producten), dan pas het mandje. Opnieuw akkoord geven voegt alleen het verschil toe.
 
 ## Installeren
@@ -20,7 +20,7 @@ Boodschappen (Picnic), recepten en kookmodus in één paneel in de HA-zijbalk.
 | `weekmenu.import_plan` | Nieuw weekvoorstel (door Claude op vrijdag) |
 | `weekmenu.get_context` | Alle gegevens ophalen (voorkeuren, vaste lijst, feedback, plan) |
 | `weekmenu.approve` | Mandje vullen met wat er nog niet in staat. Met open dagen gebeurt er niets (`blocked`), tenzij `allow_open_days: true` |
-| `weekmenu.add_text` | Producten toevoegen: `"hagelslag, 2x komkommer"` |
+| `weekmenu.add_text` | Producten toevoegen: `"hagelslag, 2x komkommer"`. Antwoord `{target: week \| next_week}`: na de besteldeadline gaat het naar het volgende voorstel |
 | `weekmenu.michelle_choose` | Michelles meeneem-keuze |
 | (paneel) zoeken | Voorstellen bij typen: bekende producten + Picnic-zoekresultaten (websocket `weekmenu/search`, `weekmenu/add_item`, `weekmenu/answer_item`) |
 | `weekmenu.choose_day` | Keuze per dag: `{day: "ma", choice: "r2" \| "none" \| null}` |
@@ -33,11 +33,32 @@ Bij akkoord vuurt het event `weekmenu_approved` (`added`, `failed`, `total`, `fa
 
 | Entity | Inhoud |
 |---|---|
-| `sensor.weekmenu_status` | `none` / `proposed` / `approving` / `approved`; attributen o.a. `days_open`, `to_send`, `failed` |
+| `sensor.weekmenu_status` | `none` / `proposed` / `approving` / `approved`; attributen o.a. `days_open`, `to_send`, `failed`, `ordered` (na de besteldeadline), `carry_over`, `sync_ok` |
 | `sensor.weekmenu_totaal` | Totaal in euro; `unknown_prices`, `savings` |
 | `sensor.weekmenu_besteldeadline` | Tijdstip (voor automations: "3 uur voor de deadline") |
 | `sensor.weekmenu_bezorging` | Tijdstip van de bezorging |
 | `sensor.weekmenu_vanavond` | Gekozen gerecht van vandaag, `Niets koken` of `Nog niet gekozen` |
+
+## Wat kan wanneer (de server bewaakt dit, niet alleen het paneel)
+
+| Fase | Lijst en keuzes wijzigen | Toevoegen (paneel, spraak, melding) |
+|---|---|---|
+| `proposed` | ja | op deze week |
+| `approving` | nee, even wachten | nee |
+| `approved`, vóór de besteldeadline | ja; het plan gaat dan terug naar `proposed`, zodat het verschil bij het volgende akkoord meegaat | op deze week (plan heropend) |
+| `approved`, na de besteldeadline (of zonder plan) | nee | naar `carry_over`: komt bij het volgende `import_plan` op de lijst (`note: doorgeschoven van vorige week`) |
+
+Michelles keuze na de deadline telt nog voor de herinnering, niet meer voor het mandje.
+Een voorstel opnieuw importeren voor **dezelfde week** houdt bij wat al naar Picnic is gestuurd (`plan.sent`):
+opnieuw akkoord geven voegt dan alleen het verschil toe. Een hulpveld als `input_text.weekmenu_besteld_week` is daarvoor niet nodig.
+
+## Receptenboek
+
+Elk voorgesteld recept (ook de opties die je niet koos en die van *Andere gerechten*) wordt bewaard in
+`recipe_book` (sleutel: titel), met ingrediënten, stappen, tips, in welke weken het voorstelde en gekozen werd, en je duim.
+Maximaal 400 recepten; de oudste gaan eruit, maar die je lekker vond blijven. Websocket: `weekmenu/recipes`
+(korte lijst om te zoeken) en `weekmenu/recipe` (`key`, het hele recept). `get_context` geeft het hele boek, zodat
+Claude gerechten die jullie lekker vonden terug kan laten komen.
 
 ## Akkoord en het Picnic-mandje
 
@@ -57,6 +78,9 @@ Elke 30 minuten (en bij het starten) kijkt Weekmenu wat er in het Picnic-mandje 
 besteld is, tot een halve dag na de bezorging. Wat je via Claude of de Picnic-app bestelt, telt dan als verstuurd; is alles
 besteld, dan wordt de status `approved`. Event: `weekmenu_synced` (`week`, `matched`, `remaining`, `complete`, `approved`).
 Producten worden eerst op Picnic-id gekoppeld en anders op naam.
+
+Lukt het bijwerken niet (add-on onbereikbaar, token veranderd), dan staat dat in het paneel en op
+`sensor.weekmenu_status` (`sync_ok`, `sync_error`, `sync_failing_since`), en één keer als waarschuwing in het log.
 
 ## Planformaat (`import_plan`)
 
@@ -167,5 +191,6 @@ Items met `source: advice` zijn tips ("misschien bijna op") met een reden in `no
   `custom_components/weekmenu/frontend/weekmenu-panel.js`, die wordt meegecommit).
 - Kleuren, tekstmaten, afstanden: `frontend/src/tokens.js`. `npm test` controleert het contrast (WCAG AA) in licht en donker.
 - Schermafbeeldingen (telefoon en desktop, licht en donker): `npm run shots`.
-- Python: `pytest tests` (logica, zonder HA) en `WEEKMENU_HA=1 pytest tests/ha` (tegen echte Home Assistant;
+- GitHub Actions draait bij elke push de Python-tests, de contrasttest en controleert dat het gebouwde paneel bij de bronnen hoort.
+- Python: `pip install pytest pytest-asyncio voluptuous aiohttp` en `pytest tests --ignore=tests/ha` (logica, zonder HA) en `WEEKMENU_HA=1 pytest tests/ha` (tegen echte Home Assistant;
   `pip install pytest-homeassistant-custom-component`). Niet in één run combineren.

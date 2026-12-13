@@ -382,3 +382,116 @@ def test_besteld_gemarkeerd_in_view():
     rows = {i["key"]: i for i in m.snapshot()["view"]["items"]}
     assert rows["p-s1"].get("ordered") is True
     assert not rows["p-s10"].get("ordered")  # 1 van 3 besteld: nog open
+
+
+# ---- 0.11: server bewaakt de status, doorschuiven, receptenboek, sync-status ----
+def _approved(m, deadline_hours):
+    """Plan met keuzes, akkoord gegeven; besteldeadline over `deadline_hours` uur (negatief: voorbij)."""
+    from datetime import datetime, timedelta, timezone
+    m.import_plan(PLAN, None)
+    for d, c in (("ma", "r1"), ("di", "r4"), ("wo", "none")):
+        m.choose_day(d, c)
+    asyncio.run(m.approve())
+    at = datetime.now(timezone.utc) + timedelta(hours=deadline_hours)
+    m.data["plan"]["order_deadline_at"] = at.isoformat()
+    m.data["plan"]["delivery_at"] = (at + timedelta(hours=24)).isoformat()
+    return m.data["plan"]
+
+
+def test_wijziging_na_akkoord_voor_deadline_heropent():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    p = _approved(m, 5)
+    assert p["status"] == "approved" and not m.cart_frozen()
+    assert m.add_items([{"name": "Hagelslag", "qty": 1}]) == "week"
+    assert p["status"] == "proposed"  # verschil gaat bij het volgende akkoord mee
+    assert m.snapshot()["view"]["summary"]["to_send"] == 1
+
+
+def test_na_deadline_bijna_op_naar_volgende_week():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    p = _approved(m, -1)
+    assert m.cart_frozen()
+    n = len(p["items"])
+    assert m.add_items([{"name": "Vuilniszakken", "qty": 1}]) == "next_week"
+    assert len(p["items"]) == n and p["status"] == "approved"
+    assert [i["name"] for i in m.data["carry_over"]] == ["Vuilniszakken"]
+    with pytest.raises(HAErr):
+        m.choose_day("wo", "r2")  # besteld: menu-lijst verandert niet meer
+    with pytest.raises(HAErr):
+        m.reopen()
+    p["michelle"] = {"choice": None, "options": [{"id": "m1", "title": "Salade", "items": [{"name": "Salade", "qty": 1}]}]}
+    m.michelle_choose("m1")  # telt wel voor de herinnering, niet voor het mandje
+    assert p["michelle"]["choice"] == "m1" and len(p["items"]) == n
+    assert hass.events[-1][0] == "weekmenu_michelle_choice"
+    # volgende week: komt mee op het nieuwe voorstel
+    nxt = {**PLAN, "week": "2026-W50"}
+    res = m.import_plan(nxt, None)
+    assert res["carried_over"] == 1 and m.data["carry_over"] == []
+    zak = next(i for i in m.data["plan"]["items"] if i["name"] == "Vuilniszakken")
+    assert zak["source"] == "extra" and "vorige week" in zak["note"]
+
+
+def test_zonder_plan_ook_doorschuiven():
+    m = weekmenu.WeekmenuManager(FakeHass())
+    assert m.add_items([{"name": "Bakpapier"}]) == "next_week"
+
+
+def test_zelfde_week_opnieuw_importeren_houdt_verstuurd():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    _approved(m, 5)
+    sent = dict(m.data["plan"]["sent"])
+    assert sent
+    res = m.import_plan(PLAN, None)  # gecorrigeerd voorstel, zelfde week
+    assert res["kept_sent"] == len(sent) and m.data["plan"]["sent"] == sent
+    m.import_plan({**PLAN, "week": "2026-W50"}, None)
+    assert m.data["plan"]["sent"] == {}
+
+
+def test_receptenboek():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    m.import_plan(PLAN, None)
+    m.choose_day("ma", "r1")
+    book = m.data["recipe_book"]
+    assert set(book) == {"zalm", "curry", "pasta"}
+    assert book["zalm"]["chosen_weeks"] == ["2026-W49"]
+    assert book["zalm"]["ingredients"] == ["2× Ui", "Zalm"]  # geen tekst: uit de producten
+    m.choose_day("ma", "r2")
+    assert book["zalm"]["chosen_weeks"] == [] and book["curry"]["chosen_weeks"] == ["2026-W49"]
+    # volgende week andere recepten: de oude blijven vindbaar
+    m.import_plan({**PLAN, "week": "2026-W50", "recipes": [{"id": "r1", "title": "Soep", "ingredients": ["1 l bouillon"]}],
+                   "days": [{"day": "ma", "options": ["r1"]}], "items": []}, None)
+    lst = {r["key"]: r for r in m.recipe_list()}
+    assert set(lst) == {"zalm", "curry", "pasta", "soep"}
+    assert lst["soep"]["plan_id"] == "r1" and lst["zalm"]["plan_id"] is None
+    assert "bouillon" in lst["soep"]["search"] and "steps" not in lst["soep"]
+    m.recipe_feedback("book:zalm", 1, "Ruben", None)
+    assert m.recipe_get("zalm")["rating"] == 1 and m.data["feedback"][-1]["title"] == "Zalm"
+    with pytest.raises(HAErr):
+        m.recipe_get("bestaat-niet")
+
+
+def test_sync_fout_zichtbaar():
+    hass = FakeHass()
+    m = weekmenu.WeekmenuManager(hass)
+    m.import_plan(PLAN, None)
+
+    class Broken:
+        async def cart(self):
+            raise RuntimeError("add-on onbereikbaar")
+
+    m._mcp = lambda: Broken()
+    with pytest.raises(RuntimeError):
+        asyncio.run(m.sync_picnic())
+    s = m.snapshot()["sync"]
+    assert s["ok"] is False and "onbereikbaar" in s["error"] and s["since"]
+    since = s["since"]
+    with pytest.raises(RuntimeError):
+        asyncio.run(m.sync_picnic())
+    assert m.data["sync"]["since"] == since  # blijft het begin van de storing
+    m._mcp = lambda: FakeMcp(cart={"items": []})
+    asyncio.run(m.sync_picnic())
+    assert m.data["sync"]["ok"] is True and m.data["sync"]["since"] is None

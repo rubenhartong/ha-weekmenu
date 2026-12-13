@@ -76,6 +76,7 @@ function approve(p) {
     </ul>
     <div class="stack" style="margin-top:16px">
       ${open.length ? html`<div class="note attention">${icon(I.alert, "sm")}<span><b>${open.map(dayName).join(", ")}</b>: nog niet gekozen. Daarvoor gaat er niets mee.</span></div>` : nothing}
+      ${p.openQuestions.length ? html`<div class="note attention">${icon(I.alert, "sm")}<span><b>${p.openQuestions.map((q) => q.title).join(", ")}</b>: nog niet beantwoord. Daarvoor gaat er niets mee.</span></div>` : nothing}
       ${noCook.length ? html`<div class="note">${icon(I.none, "sm")}<span>Niets koken op ${noCook.join(", ")}.</span></div>` : nothing}
       ${sm.unlinked ? html`<div class="note attention">${icon(I.link, "sm")}<span>${plural(sm.unlinked, "product", "producten")} niet gekoppeld: Picnic kiest zelf op naam.</span></div>` : nothing}
       ${sm.unknown_prices ? html`<div class="note">${icon(I.info, "sm")}<span>${plural(sm.unknown_prices, "product heeft", "producten hebben")} nog geen prijs; het totaal is daardoor hoger.</span></div>` : nothing}

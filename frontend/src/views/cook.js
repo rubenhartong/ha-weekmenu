@@ -1,6 +1,6 @@
 import { html, nothing } from "lit";
 import { I, icon } from "../icons.js";
-import { DISH, cap, dayName, isoDay, mmss, plural, timerFromText } from "../format.js";
+import { DISH, cap, dayName, eur, isoDay, mmss, plural, shortDate, timerFromText } from "../format.js";
 
 function chosenRecipes(p) {
   if (!p.days) return (p.plan?.recipes || []).map((r) => ({ r, day: null, date: null }));
@@ -12,21 +12,84 @@ function chosenRecipes(p) {
 
 export function cookPick(p) {
   const list = chosenRecipes(p);
-  if (!list.length) {
-    return html`<div class="empty">${icon(I.cook)}<p>${p.days ? "Nog geen gerechten gekozen. Kies per dag in het tabblad Week." : "Nog geen recepten deze week."}</p>
-      ${p.days ? html`<button class="btn tonal" @click=${() => p.setUi({ tab: "week" })}>Naar Week</button>` : nothing}</div>`;
-  }
   const today = isoDay();
-  return html`${timersBar(p)}<div class="sh" style="margin-top:4px"><h2>Wat gaan we koken?</h2></div>
-    <div class="pick">${list.map(({ r, day, date }) => {
-      const src = DISH(r);
-      const now = date === today;
-      return html`<button class=${now ? "now" : ""} @click=${() => p.openCook(r.id)}>
-        <span class="pthumb">${src ? html`<img loading="lazy" referrerpolicy="no-referrer" src=${src} alt="" @error=${(e) => e.target.remove()}>` : html`<span aria-hidden="true">${r.emoji || "🍽️"}</span>`}</span>
-        <span class="grow">${day ? html`<span class="muted xs">${now ? "Vanavond" : cap(dayName(day))}</span><br>` : nothing}<span style="font-weight:500">${r.title}</span><br>
-          <span class="muted sm">${[r.minutes ? `${r.minutes} min` : "", plural((r.steps || []).length, "stap", "stappen")].filter(Boolean).join(" · ")}</span></span>
-        ${r.rating ? icon(r.rating > 0 ? I.up : I.down, "", r.rating > 0 ? "Lekker gevonden" : "Niet weer") : nothing}${icon(I.chevron)}</button>`;
-    })}</div>`;
+  const week = list.length
+    ? html`<div class="sh" style="margin-top:4px"><h2>Deze week</h2></div>
+      <div class="pick">${list.map(({ r, day, date }) => {
+        const now = date === today;
+        return pickRow({
+          cls: now ? "now" : "",
+          r,
+          over: day ? (now ? "Vanavond" : cap(dayName(day))) : "",
+          meta: [r.minutes ? `${r.minutes} min` : "", plural((r.steps || []).length, "stap", "stappen")],
+          rating: r.rating,
+          go: () => p.openCook(r.id),
+        });
+      })}</div>`
+    : html`<div class="note">${icon(I.info, "sm")}<span>${p.days ? "Nog geen gerechten gekozen voor deze week. Hieronder vind je alle recepten." : "Nog geen recepten deze week."}</span></div>`;
+  return html`${timersBar(p)}${week}${recipeBook(p, new Set(list.map((x) => x.r.id)))}`;
+}
+
+function pickRow({ cls = "", r, over = "", meta = [], rating = null, go }) {
+  const src = DISH(r);
+  return html`<button class=${cls} @click=${go}>
+    <span class="pthumb">${src ? html`<img loading="lazy" referrerpolicy="no-referrer" src=${src} alt="" @error=${(e) => e.target.remove()}>` : html`<span aria-hidden="true">${r.emoji || "🍽️"}</span>`}</span>
+    <span class="grow">${over ? html`<span class="muted xs">${over}</span><br>` : nothing}<span style="font-weight:500">${r.title}</span><br>
+      <span class="muted sm">${meta.filter(Boolean).join(" · ")}</span></span>
+    ${rating ? icon(rating > 0 ? I.up : I.down, "", rating > 0 ? "Lekker gevonden" : "Niet weer") : nothing}${icon(I.chevron)}</button>`;
+}
+
+const BOOK_PAGE = 20;
+const isoToDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+
+/** Every recipe that was ever proposed: this week's other options and earlier weeks, searchable. */
+function recipeBook(p, chosen) {
+  const q = (p.ui.rq || "").trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const hit = (text) => words.every((w) => text.includes(w));
+  const planText = (r) => [r.title, ...(r.ingredients || []).map((x) => (typeof x === "string" ? x : x.text || x.name))].join(" ").toLowerCase();
+
+  const thisWeek = (p.plan?.recipes || []).filter((r) => !chosen.has(r.id) && (!words.length || hit(planText(r))));
+  const book = p.book;
+  const earlier = (book || [])
+    .filter((e) => !e.plan_id && (!words.length || hit(e.search || e.title.toLowerCase())))
+    .sort((a, b) => (b.rating === 1) - (a.rating === 1) || (b.chosen || 0) - (a.chosen || 0) || String(b.last_seen).localeCompare(String(a.last_seen)));
+  const all = words.length || p.ui.rall;
+  const shown = all ? earlier : earlier.slice(0, BOOK_PAGE);
+
+  const thisWeekRows = thisWeek.map((r) => pickRow({
+    r,
+    meta: [r.minutes ? `${r.minutes} min` : "", r.price != null ? eur(r.price) : "", optionDay(p, r.id)],
+    rating: r.rating,
+    go: () => p.openCook(r.id),
+  }));
+  const earlierRows = shown.map((e) => pickRow({
+    r: e,
+    meta: [e.minutes ? `${e.minutes} min` : "", e.chosen ? `${e.chosen}× gekozen` : "", e.last_seen ? `voorgesteld ${shortDate(isoToDate(e.last_seen))}` : ""],
+    rating: e.rating,
+    go: () => p.openBook(e.key),
+  }));
+  const nothingFound = words.length && !thisWeek.length && book && !earlier.length;
+  return html`<section class="section" aria-label="Alle recepten" style="margin-top:var(--wm-s6)">
+    <div class="sh"><h2>Alle recepten</h2>${book ? html`<span class="meta">${plural(book.length || (p.plan?.recipes || []).length, "recept", "recepten")}</span>` : nothing}</div>
+    <div class="field" role="search" style="margin-bottom:var(--wm-s3)">${icon(I.search)}
+      <input class="input" id="rsearch" placeholder="Zoek op gerecht of ingrediënt" aria-label="Zoek recept" autocomplete="off" enterkeyhint="search"
+        .value=${p.ui.rq || ""} @input=${(e) => p.setUi({ rq: e.target.value })}
+        @keydown=${(e) => e.key === "Escape" && p.setUi({ rq: "" })}></div>
+    ${thisWeekRows.length ? html`<div class="gh"><span>Ook voorgesteld deze week</span></div><div class="pick">${thisWeekRows}</div>` : nothing}
+    ${book === null
+      ? html`<div class="skel" style="height:72px;margin-top:var(--wm-s4)"></div>`
+      : earlierRows.length
+        ? html`<div class="gh"><span>Eerdere weken</span></div><div class="pick">${earlierRows}</div>
+          ${!all && earlier.length > BOOK_PAGE ? html`<div class="actions" style="margin-top:var(--wm-s3)"><button class="btn plain" @click=${() => p.setUi({ rall: true })}>Toon alle ${earlier.length}</button></div>` : nothing}`
+        : nothing}
+    ${nothingFound ? html`<div class="empty">${icon(I.search)}<p>Geen recept gevonden met “${p.ui.rq.trim()}”.</p></div>` : nothing}
+  </section>`;
+}
+
+function optionDay(p, rid) {
+  const d = (p.days || []).find((x) => (x.options || []).includes(rid));
+  return d ? `optie ${dayName(d.day)}` : "";
 }
 
 function timersBar(p) {
@@ -44,7 +107,7 @@ function timerChip(p, t) {
 
 export function cookView(p) {
   const c = p.ui.cook;
-  const r = p.recipe(c.rid);
+  const r = p.cookRecipe();
   if (!r) return nothing;
   const steps = r.steps || [];
   const n = steps.length;

@@ -55,6 +55,9 @@ for (const [m, dark] of [["light", false], ["dark", true]]) {
 }
 await shot("light-phone-link", { ...phone, act: async (p) => { await tab(2)(p); await sr(".tag.attention")(p); } });
 await shot("light-phone-price", { ...phone, act: async (p) => { await tab(2)(p); await sr(".tools .btn")(p); await p.waitForTimeout(100); await sr(".prow")(p); } });
+await shot("light-phone-recipes", { ...phone, act: tab(3) });
+await shot("light-phone-recipes-search", { ...phone, act: async (p) => { await tab(3)(p); await p.waitForTimeout(100); await p.evaluate(() => { const i = window.__panel.shadowRoot.getElementById("rsearch"); i.value = "rijst"; i.dispatchEvent(new Event("input")); }); } });
+await shot("dark-phone-delivered-list", { ...phone, dark: true, state: "delivered", act: tab(2) });
 await shot("light-phone-michelle", { ...phone, user: "Michelle" });
 await shot("light-phone-empty", { ...phone, state: "empty" });
 await shot("dark-phone-delivered", { ...phone, dark: true, state: "delivered" });

@@ -72,15 +72,31 @@ plan = {
 out = {}
 hass = tm.FakeHass()
 m = wm.WeekmenuManager(hass)
+# an earlier week, so the recipe book has more than this week
+m.import_plan({"week": "2026-W47", "recipes": [
+    {"id": "r1", "emoji": "🍲", "title": "Snert met roggebrood", "minutes": 40, "ingredients": ["1 kg spliterwten", "1 rookworst", "2 winterpenen"], "steps": STEPS[:2]},
+    {"id": "r2", "emoji": "🍛", "title": "Kip in rendangsaus met rijst", "minutes": 30, "ingredients": ["400 g kipdijfilet", "rendangpasta", "300 g rijst"], "steps": STEPS[:3]},
+    {"id": "r3", "emoji": "🥞", "title": "Pannenkoeken met appel", "minutes": 25, "ingredients": ["250 g bloem", "3 eieren", "2 appels"], "steps": STEPS[:2]}],
+    "days": [{"day": "ma", "date": "2026-11-16", "options": ["r1", "r2"]}, {"day": "di", "date": "2026-11-17", "options": ["r3"]}], "items": []}, None)
+m.choose_day("ma", "r2")
+m.recipe_feedback("r2", 1, "Ruben", None)
+
+
+def with_book(snap):
+    snap["book"] = m.recipe_list()
+    snap["book_full"] = {e["key"]: m.recipe_get(e["key"]) for e in snap["book"]}
+    return snap
+
+
 m.import_plan(plan, [{"name": "Halfvolle melk 1 liter", "picnic_id": "s1", "qty": 2, "unit_price": 1.19}, {"name": "Volkoren brood", "picnic_id": "s2", "qty": 1, "unit_price": 2.39}])
 m.choose_day("ma", "r1")
 m.choose_day("di", "r4")
 m.choose_day("wo", "r6")
 m.answer("kai_fruit", "o2")
-out["proposed"] = copy.deepcopy(m.snapshot())
+out["proposed"] = with_book(copy.deepcopy(m.snapshot()))
 
 m.timer_start(900, "Boerenkool · stap 3")
-out["cooking"] = copy.deepcopy(m.snapshot())
+out["cooking"] = with_book(copy.deepcopy(m.snapshot()))
 m.data["timers"] = []
 
 hass.calls.clear()
@@ -93,6 +109,9 @@ out["approved"] = copy.deepcopy(m.snapshot())
 delivered = copy.deepcopy(out["approved"])
 delivered["plan"]["delivery_at"] = "2026-11-22T12:00:00+01:00"
 delivered["plan"]["results"] = [dict(r, ok=True) for r in delivered["plan"]["results"]]
+delivered["frozen"] = True
+delivered["carry_over"] = [{"key": "n-vuilniszakken", "name": "Vuilniszakken", "qty": 1, "source": "extra"}]
+with_book(delivered)
 out["delivered"] = delivered
 
 m2 = wm.WeekmenuManager(tm.FakeHass())

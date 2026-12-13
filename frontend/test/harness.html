@@ -27,6 +27,8 @@
     async sendMessagePromise(msg) {
       window.__sent.push(msg);
       if (msg.type === "weekmenu/search") return { query: msg.query, results };
+      if (msg.type === "weekmenu/recipes") return { recipes: snap.book || [] };
+      if (msg.type === "weekmenu/recipe") return (snap.book_full || {})[msg.key];
       if (msg.type === "weekmenu/approve") return { ok: true, added: 13, failed: 0, total: 13, to_remove: [], days_open: [] };
       if (msg.type === "weekmenu/price_check") return { checked: 12, total_saving: 0.9, suggestions: [
         { key: "p-s2", current: { name: "Volkoren brood", qty: 1, total: 2.39 }, alt: { name: "Picnic volkoren brood", qty: 1, total: 1.79, saving: 0.6, reason: "goedkoper per stuk", picnic_id: "s99", unit_price: 1.79 } },

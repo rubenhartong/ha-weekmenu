@@ -51,3 +51,12 @@ export function nextWeekday(wd, from = new Date()) {
 }
 
 export const shortDate = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+
+/** "14–18 dec" or "29 dec – 2 jan" for a list of ISO dates (first to last). */
+export function dateRange(isos) {
+  const ds = (isos || []).map((x) => /^(\d{4})-(\d{2})-(\d{2})/.exec(x)).filter(Boolean).map((m) => new Date(+m[1], +m[2] - 1, +m[3])).sort((a, b) => a - b);
+  if (!ds.length) return "";
+  const [a, b] = [ds[0], ds[ds.length - 1]];
+  if (a.getTime() === b.getTime()) return shortDate(a);
+  return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MONTHS[b.getMonth()]}` : `${shortDate(a)} – ${shortDate(b)}`;
+}
